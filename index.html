@@ -37,7 +37,7 @@
 
         <h1 class="titulo titulo--portada">
           <span class="caps">Natalia</span>
-          <span class="mano mano--amp">&amp;</span>
+          <span class="mano mano--amp">y</span>
           <span class="caps">Eustaquio</span>
         </h1>
         <p class="mano mano--grande anima">se casan</p>
@@ -71,7 +71,7 @@
     </section>
 
     <!-- ============================================================
-         3. CUENTA ATRÁS (la cuenta real se conecta en la fase 3)
+         3. CUENTA ATRÁS (hasta el 22/05/2027 a las 13:00, hora de España)
          ============================================================ -->
     <section id="cuenta-atras" class="seccion seccion--centro">
       <div class="contenido">
@@ -82,7 +82,7 @@
           <span class="cuenta__bloque"><span class="caps" id="cuenta-horas">XX</span><span class="etiqueta">horas</span></span>
           <span class="cuenta__bloque"><span class="caps" id="cuenta-minutos">XX</span><span class="etiqueta">minutos</span></span>
         </p>
-        <p class="bimbo anima">Yo mientras tanto me echo al sol.</p>
+        <p class="bimbo anima" id="cuenta-bimbo">Yo mientras tanto me echo al sol.</p>
       </div>
     </section>
 
@@ -106,8 +106,14 @@
         <p class="texto anima">Como muchos llegáis el viernes y ya sabemos cómo acaba eso (todos juntos en algún sitio), mejor lo organizamos nosotros. Una cena tranquila para ir calentando motores.</p>
         <p class="bimbo anima">Tranquila "a su manera". Guardad energía para el sábado.</p>
         <p class="botones anima">
-          <a href="#" class="boton" data-accion="como-llegar" data-lugar="preboda">Cómo llegar</a>
-          <a href="#" class="boton" data-accion="calendario" data-evento="preboda">Añadir al calendario</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Restaurante+El+Pic%C3%B3n+Paseo+Condes+de+Barcelona+19+Badajoz" class="boton" target="_blank" rel="noopener">Cómo llegar</a>
+          <span class="calendario" data-evento="preboda">
+            <button type="button" class="boton calendario__boton" aria-expanded="false">Añadir al calendario</button>
+            <span class="calendario__menu" hidden>
+              <button type="button" class="calendario__opcion" data-tipo="ics">Apple / Outlook</button>
+              <a class="calendario__opcion" data-tipo="google" href="#" target="_blank" rel="noopener">Google Calendar</a>
+            </span>
+          </span>
         </p>
       </div>
     </section>
@@ -132,8 +138,14 @@
         <p class="texto anima">Aquí se dan el «sí, quiero». A mí no me dejan entrar… de momento. Estoy negociando.</p>
         <p class="bimbo anima">Llegad unos minutos antes. Los novios pueden llegar tarde; vosotros no.</p>
         <p class="botones anima">
-          <a href="#" class="boton" data-accion="como-llegar" data-lugar="ceremonia">Cómo llegar</a>
-          <a href="#" class="boton" data-accion="calendario" data-evento="boda">Añadir al calendario</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Ayuntamiento+de+Badajoz+Plaza+de+Espa%C3%B1a+1" class="boton" target="_blank" rel="noopener">Cómo llegar</a>
+          <span class="calendario" data-evento="boda">
+            <button type="button" class="boton calendario__boton" aria-expanded="false">Añadir al calendario</button>
+            <span class="calendario__menu" hidden>
+              <button type="button" class="calendario__opcion" data-tipo="ics">Apple / Outlook</button>
+              <a class="calendario__opcion" data-tipo="google" href="#" target="_blank" rel="noopener">Google Calendar</a>
+            </span>
+          </span>
         </p>
       </div>
     </section>
@@ -170,7 +182,7 @@
         <p class="texto anima">Nos han dejado la terraza de arriba solo para nosotros. Primero picoteo de pie (hay sillas para los que se cansen, no os hagáis los fuertes), luego comida sentados y, cuando ya nadie pueda más… <strong>recena</strong>.</p>
         <p class="bimbo anima">Hora de fin: no se sabe. Yo no tengo prisa.</p>
         <p class="botones anima">
-          <a href="#" class="boton" data-accion="como-llegar" data-lugar="celebracion">Cómo llegar</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Restaurante+El+Sigar+Av.+Luis+Movilla+12+Badajoz" class="boton" target="_blank" rel="noopener">Cómo llegar</a>
         </p>
       </div>
     </section>
@@ -215,13 +227,13 @@
         <p class="etiqueta anima">C/ Gómez de Solís, 1 · Badajoz</p>
         <div class="codigo anima">
           <span class="etiqueta">Código de descuento</span>
-          <!-- Se conectará en la fase 3 para copiarlo al tocarlo -->
+          <!-- Al tocarlo se copia al portapapeles (ver js/main.js) -->
           <button type="button" class="codigo__valor" id="codigo-hotel">BODAEUSTAQUIOYNATALIA</button>
-          <span class="codigo__ayuda">tócalo para copiarlo</span>
+          <span class="codigo__ayuda" id="codigo-ayuda" aria-live="polite">tócalo para copiarlo</span>
         </div>
         <p class="bimbo anima">Por cierto: en este hotel admiten perros. Así que ya veré en cuál de vuestras habitaciones me cuelo. Dejad la puerta entornada.</p>
         <p class="botones anima">
-          <a href="#" class="boton" data-accion="reservar">Reservar</a>
+          <a href="https://www.sercotelhoteles.com/hotel-gran-hotel-zurbaran" class="boton" target="_blank" rel="noopener">Reservar</a>
         </p>
       </div>
     </section>

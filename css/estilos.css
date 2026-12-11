@@ -213,7 +213,7 @@ strong {
 .titulo--portada .mano--amp {
   display: block;
   width: auto;
-  margin: 0.08em 0 0.12em;
+  margin: 0.04em 0 0.2em;
   margin-left: 0;
   font-size: 0.85em;
   transform: rotate(-6deg);
@@ -245,19 +245,26 @@ strong {
   margin: 0 0 16px;
 }
 
-.seccion--centro .texto,
-.seccion--centro .bimbo {
+.seccion--centro .texto {
   margin-left: auto;
   margin-right: auto;
   max-width: 30rem;
 }
 
-/* Frases de Bimbo: manuscrita, tamaño moderado */
+.seccion--centro .bimbo {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Frases de Bimbo: manuscrita, tamaño moderado.
+   Homemade Apple tiene trazos muy altos, así que lleva mucho interlineado
+   y un ancho algo menor que el texto normal para que se lea bien. */
 .bimbo {
   margin: 28px 0 0;
+  max-width: 24rem;
   font-family: var(--f-mano);
-  font-size: 15.5px;
-  line-height: 2;
+  font-size: 15px;
+  line-height: 2.15;
 }
 
 .firma {
@@ -371,7 +378,7 @@ strong {
 
 .programa li {
   display: grid;
-  grid-template-columns: 5.4rem 1fr;
+  grid-template-columns: 6.4rem 1fr;
   align-items: baseline;
   gap: 14px;
   padding: 14px 0;
@@ -383,7 +390,7 @@ strong {
 }
 
 .programa .caps {
-  font-size: 22px;
+  font-size: 18px;
 }
 
 .programa__que {
@@ -418,6 +425,8 @@ strong {
   cursor: pointer;
   word-break: break-all;
   text-align: inherit;
+  -webkit-user-select: all;
+  user-select: all;
 }
 
 .codigo__ayuda {
@@ -431,6 +440,8 @@ strong {
    11. BOTONES: sin relleno, etiqueta en mayúsculas y subrayado a mano
    ----------------------------------------------------------------- */
 .botones {
+  position: relative;
+  z-index: 5;            /* el desplegable del calendario queda por encima de todo */
   display: flex;
   flex-wrap: wrap;
   gap: 14px 30px;
@@ -482,6 +493,62 @@ strong {
 
 .boton--grande {
   font-size: 15px;
+}
+
+/* Botón que no es enlace: mismo aspecto que .boton */
+button.boton {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Desplegable de "Añadir al calendario" */
+.calendario {
+  position: relative;
+  display: inline-block;
+}
+
+.calendario__menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 13rem;
+  margin-top: 8px;
+  padding: 6px 16px;
+  background: var(--papel);
+  border: 1px solid currentColor;
+  text-align: left;
+}
+
+.calendario__menu[hidden] {
+  display: none;
+}
+
+.seccion--invertida .calendario__menu {
+  background: var(--vino);
+}
+
+.calendario__opcion {
+  display: block;
+  padding: 12px 0;
+  font-family: var(--f-caps);
+  font-weight: 500;
+  font-size: 12.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.calendario__opcion + .calendario__opcion {
+  border-top: 1px solid currentColor;
 }
 
 /* -----------------------------------------------------------------

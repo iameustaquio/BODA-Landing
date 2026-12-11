@@ -3,7 +3,10 @@
    1. Invitado personalizado (?i=CODIGO)
    2. Ilustraciones (PNG definitivo o hueco provisional)
    3. Animaciones de scroll con GSAP + ScrollTrigger (sobrias)
-   4. Botones provisionales (se conectan en próximas fases)
+   4. Cuenta atrás
+   5. Añadir al calendario (.ics y Google Calendar)
+   6. Copiar el código del hotel
+   7. Botones pendientes (subir fotos, fase 6)
    ================================================================= */
 
 (function () {
@@ -166,14 +169,280 @@
 })();
 
 /* ---------------------------------------------------------------
-   4. BOTONES PROVISIONALES
-   Los botones (Cómo llegar, Añadir al calendario, Reservar, Subir
-   mis fotos) y el código del hotel se conectan en las fases 3 y 6.
-   De momento solo evitamos que salten al principio de la página.
+   4. CUENTA ATRÁS
+   Cuenta hasta el sábado 22 de mayo de 2027 a las 13:00, hora de España.
+   Se actualiza sola cada minuto. Si la fecha ya ha pasado, Bimbo lo dice.
    --------------------------------------------------------------- */
 (function () {
-  document.querySelectorAll('a.boton[href="#"]').forEach(function (boton) {
+  var BODA = new Date('2027-05-22T13:00:00+02:00');
+  var cuenta = document.getElementById('cuenta');
+  if (!cuenta) return;
+
+  var dias = document.getElementById('cuenta-dias');
+  var horas = document.getElementById('cuenta-horas');
+  var minutos = document.getElementById('cuenta-minutos');
+
+  function dosCifras(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function actualizar() {
+    var falta = BODA.getTime() - Date.now();
+
+    if (falta <= 0) {
+      // Ya se han casado
+      cuenta.className = 'bimbo';
+      cuenta.textContent = 'Ya está. Se han casado. Y yo sin entrar.';
+      var frase = document.getElementById('cuenta-bimbo');
+      if (frase) frase.hidden = true;
+      return;
+    }
+
+    var totalMinutos = Math.floor(falta / 60000);
+    dias.textContent = Math.floor(totalMinutos / 1440);
+    horas.textContent = dosCifras(Math.floor((totalMinutos % 1440) / 60));
+    minutos.textContent = dosCifras(totalMinutos % 60);
+
+    // Siguiente actualización justo al cambiar de minuto
+    setTimeout(actualizar, (falta % 60000) + 50);
+  }
+
+  actualizar();
+})();
+
+/* ---------------------------------------------------------------
+   5. AÑADIR AL CALENDARIO
+   Cada botón abre un pequeño desplegable con dos opciones:
+   - Apple / Outlook: descarga un archivo .ics creado aquí mismo.
+   - Google Calendar: abre Google Calendar con los datos rellenos.
+   --------------------------------------------------------------- */
+(function () {
+  // Datos de los eventos (horas en hora de España)
+  var EVENTOS = {
+    preboda: {
+      titulo: 'Preboda · Natalia & Eustaquio',
+      inicio: '20270521T210000',
+      fin: '20270521T235900',
+      lugar: 'Restaurante El Picón, Paseo Condes de Barcelona 19, Badajoz',
+      descripcion: 'Cena de preboda en El Picón.',
+      archivo: 'preboda-natalia-eustaquio.ics'
+    },
+    boda: {
+      titulo: 'Boda · Natalia & Eustaquio',
+      inicio: '20270522T130000',
+      fin: '20270522T235900',
+      lugar: 'Ayuntamiento de Badajoz (Plaza de España 1) y después El Sigar (Av. Luis Movilla 12)',
+      descripcion: '13:00 ceremonia en el Ayuntamiento · 14:30 celebración en la terraza de El Sigar',
+      archivo: 'boda-natalia-eustaquio.ics'
+    }
+  };
+
+  // Zona horaria de Madrid (horario de verano e invierno) para el .ics
+  var ZONA_MADRID = [
+    'BEGIN:VTIMEZONE',
+    'TZID:Europe/Madrid',
+    'BEGIN:DAYLIGHT',
+    'TZOFFSETFROM:+0100',
+    'TZOFFSETTO:+0200',
+    'TZNAME:CEST',
+    'DTSTART:19700329T020000',
+    'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU',
+    'END:DAYLIGHT',
+    'BEGIN:STANDARD',
+    'TZOFFSETFROM:+0200',
+    'TZOFFSETTO:+0100',
+    'TZNAME:CET',
+    'DTSTART:19701025T030000',
+    'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU',
+    'END:STANDARD',
+    'END:VTIMEZONE'
+  ];
+
+  // Escapa los caracteres especiales del formato .ics
+  function escaparIcs(texto) {
+    return texto.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  }
+
+  // El formato .ics pide partir las líneas largas (máx. 75 bytes)
+  function plegarLinea(linea) {
+    var trozos = [];
+    var actual = '';
+    var bytes = 0;
+    for (var n = 0; n < linea.length; n++) {
+      var c = linea.charAt(n);
+      var tam = unescape(encodeURIComponent(c)).length;
+      if (bytes + tam > 73) {
+        trozos.push(actual);
+        actual = ' ';
+        bytes = 1;
+      }
+      actual += c;
+      bytes += tam;
+    }
+    trozos.push(actual);
+    return trozos.join('\r\n');
+  }
+
+  function crearIcs(ev, clave) {
+    var ahora = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    var lineas = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Natalia y Eustaquio//Invitacion de boda//ES',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH'
+    ].concat(ZONA_MADRID, [
+      'BEGIN:VEVENT',
+      'UID:' + clave + '-20270522@natalia-y-eustaquio',
+      'DTSTAMP:' + ahora,
+      'DTSTART;TZID=Europe/Madrid:' + ev.inicio,
+      'DTEND;TZID=Europe/Madrid:' + ev.fin,
+      'SUMMARY:' + escaparIcs(ev.titulo),
+      'LOCATION:' + escaparIcs(ev.lugar),
+      'DESCRIPTION:' + escaparIcs(ev.descripcion),
+      // Aviso un día antes
+      'BEGIN:VALARM',
+      'TRIGGER:-P1D',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + escaparIcs('Mañana: ' + ev.titulo),
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ]);
+    return lineas.map(plegarLinea).join('\r\n') + '\r\n';
+  }
+
+  function descargarIcs(clave) {
+    var ev = EVENTOS[clave];
+    var blob = new Blob([crearIcs(ev, clave)], { type: 'text/calendar;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = ev.archivo;
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  // Enlace de Google Calendar con los datos rellenos.
+  // (Google no permite fijar el aviso desde el enlace: usa el aviso
+  //  que cada persona tenga por defecto en su calendario.)
+  function enlaceGoogle(ev) {
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+      '&text=' + encodeURIComponent(ev.titulo) +
+      '&dates=' + ev.inicio + '/' + ev.fin +
+      '&ctz=Europe/Madrid' +
+      '&details=' + encodeURIComponent(ev.descripcion) +
+      '&location=' + encodeURIComponent(ev.lugar);
+  }
+
+  var calendarios = document.querySelectorAll('.calendario');
+
+  function cerrarTodos(excepto) {
+    calendarios.forEach(function (cal) {
+      if (cal === excepto) return;
+      cal.querySelector('.calendario__menu').hidden = true;
+      cal.querySelector('.calendario__boton').setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  calendarios.forEach(function (cal) {
+    var clave = cal.getAttribute('data-evento');
+    var ev = EVENTOS[clave];
+    var boton = cal.querySelector('.calendario__boton');
+    var menu = cal.querySelector('.calendario__menu');
+
+    cal.querySelector('[data-tipo="google"]').href = enlaceGoogle(ev);
+
     boton.addEventListener('click', function (evento) {
+      evento.stopPropagation();
+      var abrir = menu.hidden;
+      cerrarTodos();
+      menu.hidden = !abrir;
+      boton.setAttribute('aria-expanded', String(abrir));
+    });
+
+    cal.querySelector('[data-tipo="ics"]').addEventListener('click', function () {
+      descargarIcs(clave);
+      cerrarTodos();
+    });
+
+    cal.querySelector('[data-tipo="google"]').addEventListener('click', function () {
+      cerrarTodos();
+    });
+  });
+
+  // Tocar fuera o pulsar Escape cierra el desplegable
+  document.addEventListener('click', function (evento) {
+    if (!evento.target.closest('.calendario')) cerrarTodos();
+  });
+  document.addEventListener('keydown', function (evento) {
+    if (evento.key === 'Escape') cerrarTodos();
+  });
+})();
+
+/* ---------------------------------------------------------------
+   6. COPIAR EL CÓDIGO DEL HOTEL
+   Al tocarlo se copia y el texto de debajo dice "¡copiado!" 2 segundos.
+   Si el navegador no deja copiar, se selecciona para copiarlo a mano.
+   --------------------------------------------------------------- */
+(function () {
+  var codigo = document.getElementById('codigo-hotel');
+  var ayuda = document.getElementById('codigo-ayuda');
+  if (!codigo || !ayuda) return;
+
+  var textoAyuda = ayuda.textContent;
+  var temporizador;
+
+  function avisar(mensaje) {
+    ayuda.textContent = mensaje;
+    clearTimeout(temporizador);
+    temporizador = setTimeout(function () { ayuda.textContent = textoAyuda; }, 2000);
+  }
+
+  function seleccionar() {
+    var rango = document.createRange();
+    rango.selectNodeContents(codigo);
+    var seleccion = window.getSelection();
+    seleccion.removeAllRanges();
+    seleccion.addRange(rango);
+  }
+
+  // Método antiguo, por si el navegador no tiene el portapapeles moderno
+  function copiarAntiguo() {
+    seleccionar();
+    var hecho = false;
+    try { hecho = document.execCommand('copy'); } catch (e) { hecho = false; }
+    if (hecho) {
+      window.getSelection().removeAllRanges();
+      avisar('¡copiado!');
+    } else {
+      // No se ha podido: dejamos el texto seleccionado para copiarlo a mano
+      ayuda.textContent = 'mantén pulsado para copiarlo';
+    }
+  }
+
+  codigo.addEventListener('click', function () {
+    var texto = codigo.textContent.trim();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(texto).then(function () {
+        avisar('¡copiado!');
+      }, copiarAntiguo);
+    } else {
+      copiarAntiguo();
+    }
+  });
+})();
+
+/* ---------------------------------------------------------------
+   7. BOTONES PENDIENTES
+   "Subir mis fotos" se conecta en la fase 6. De momento solo
+   evitamos que salte al principio de la página.
+   --------------------------------------------------------------- */
+(function () {
+  document.querySelectorAll('a[href="#"]').forEach(function (enlace) {
+    enlace.addEventListener('click', function (evento) {
       evento.preventDefault();
     });
   });
