@@ -1,28 +1,27 @@
 /* =================================================================
    Invitación de boda · Natalia & Eustaquio
    Hoja de estilos principal
+   Idea: papelería fina, una sola tinta sobre papel de algodón,
+   tipografía grande y mucho aire.
    ================================================================= */
 
 /* -----------------------------------------------------------------
-   1. VARIABLES: colores, tipografías y medidas
+   1. VARIABLES
    ----------------------------------------------------------------- */
 :root {
-  /* Paleta */
-  --papel: #F4EEE3;          /* fondo crema */
-  --tinta: #2A4BA0;          /* azul tinta: títulos y destacados */
-  --botella: #2F5D3A;        /* verde botella */
-  --terracota: #D2602E;
-  --rosa: #F2C4CF;           /* rosa empolvado */
-  --pelota: #E8D44D;         /* amarillo pelota de tenis */
-  --texto: #1E2A4A;          /* azul casi negro para el texto general */
+  /* Papel y tinta (la única tinta de toda la invitación) */
+  --papel: #F6F2EA;          /* blanco roto cálido */
+  --tinta: #A8231C;          /* rojo teja */
+  --vino: #5E1A1F;           /* fondo de la sección invertida (preboda) */
 
-  /* Tipografías
-     Títulos: prueba a cambiar 'Caveat Brush' por 'Gochi Hand' o 'Permanent Marker' */
-  --fuente-titulos: 'Caveat Brush', 'Gochi Hand', cursive;
-  --fuente-texto: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  /* Tipografías, cada una con un papel fijo */
+  --f-mano: 'Homemade Apple', cursive;                      /* enlaces, Bimbo, firma */
+  --f-caps: 'Archivo', 'Helvetica Neue', Arial, sans-serif; /* MAYÚSCULAS */
+  --f-texto: 'EB Garamond', Georgia, serif;                 /* texto corrido */
 
-  /* Ancho máximo del contenido (cómodo para leer en ordenador) */
-  --ancho-max: 34rem;
+  /* Retícula */
+  --margen: 28px;            /* margen lateral mínimo en móvil */
+  --ancho-max: 36rem;        /* ancho cómodo de lectura en ordenador */
 }
 
 /* -----------------------------------------------------------------
@@ -41,28 +40,68 @@ html {
 body {
   margin: 0;
   background-color: var(--papel);
-  color: var(--texto);
-  font-family: var(--fuente-texto);
-  font-size: 1.25rem;
-  line-height: 1.55;
+  color: var(--tinta);
+  font-family: var(--f-texto);
+  font-size: 19.5px;
+  line-height: 1.5;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Grano de papel: ruido generado con un filtro SVG (no pesa nada).
-   Va fijo encima de todo, muy transparente y sin bloquear clics. */
-.grano {
+/* Textura de papel de algodón.
+   feTurbulence genera el "relieve" y feDiffuseLighting lo ilumina con
+   una luz lateral, como un papel grueso visto con luz de ventana.
+   Va fija, encima de todo, muy suave y sin bloquear los toques. */
+.papel {
   position: fixed;
   inset: 0;
   z-index: 50;
   pointer-events: none;
-  opacity: 0.35;
+  opacity: 0.26;
   mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.28  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 420px 420px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='5' seed='7' stitchTiles='stitch' result='r'/%3E%3CfeDiffuseLighting in='r' lighting-color='%23ffffff' surfaceScale='1.6' diffuseConstant='1.05'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+
+strong {
+  font-weight: 600;
 }
 
 /* -----------------------------------------------------------------
-   3. SECCIONES: cada una ocupa más o menos una pantalla de móvil
+   3. TRES FAMILIAS TIPOGRÁFICAS
+   ----------------------------------------------------------------- */
+
+/* Display: palabras clave, nombres, fechas, horas */
+.caps {
+  font-family: var(--f-caps);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+
+/* Manuscrita suelta: palabras de enlace */
+.mano {
+  font-family: var(--f-mano);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Etiquetas pequeñas en mayúsculas */
+.etiqueta {
+  display: block;
+  margin: 0;
+  font-family: var(--f-caps);
+  font-weight: 500;
+  font-size: 12.5px;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* -----------------------------------------------------------------
+   4. SECCIONES (cada una como un póster)
    ----------------------------------------------------------------- */
 .seccion {
   position: relative;
@@ -71,207 +110,393 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4.5rem 1.5rem;
+  padding: 96px var(--margen);
 }
 
-/* La sección oculta (preboda) no ocupa espacio */
 .seccion[hidden] {
   display: none;
 }
 
 .contenido {
-  position: relative;
-  z-index: 2;
   width: 100%;
   max-width: var(--ancho-max);
-  text-align: center;
+}
+
+/* Alineaciones algo asimétricas sobre la misma retícula */
+.seccion--centro .contenido { text-align: center; }
+.seccion--izq .contenido    { text-align: left; }
+
+/* Separador a mano alzada entre secciones */
+.seccion + .seccion::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 140px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 18'%3E%3Cpath d='M3 10.5c9-3.2 15.5 2.6 24.6.2 8.8-2.4 13.7-5.6 23.5-3.1 9.4 2.4 14.9 4.6 24.8 1.6 9.6-2.9 15.3-3.4 25.1-.6 8.1 2.3 15.1 2.8 23.8-.4 5.2-1.9 9.4-1.6 12.2-.9' fill='none' stroke='%23A8231C' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Junto a la sección invertida no hace falta separador */
+.seccion--invertida::before,
+.seccion--invertida + .seccion::before {
+  display: none;
+}
+
+/* Sección invertida (preboda): fondo vino a sangre, todo en blanco roto */
+.seccion--invertida {
+  background: var(--vino);
+  color: var(--papel);
 }
 
 /* -----------------------------------------------------------------
-   4. TEXTOS
+   5. TÍTULOS: manuscrita + MAYÚSCULAS
+   La palabra manuscrita va pequeña, inclinada y montada sobre la
+   esquina de la palabra en mayúsculas.
    ----------------------------------------------------------------- */
-.titulo,
-.titulo-grande,
-.saludo,
-.se-casan,
-.desliza,
-.firma {
-  font-family: var(--fuente-titulos);
-  font-weight: 400;
-  color: var(--tinta);
-  margin: 0;
-}
-
 .titulo {
-  font-size: clamp(2.8rem, 11vw, 4rem);
+  margin: 0 0 8px;
+  font-weight: 400;
+  font-size: clamp(56px, 17vw, 104px);   /* tamaño de las MAYÚSCULAS */
+  line-height: 0.9;
+}
+
+.titulo .caps {
+  display: inline-block;
+}
+
+.titulo .mano {
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+  font-size: 0.3em;
   line-height: 1;
-  margin-bottom: 1.25rem;
+  white-space: nowrap;
 }
 
-.texto {
-  margin: 1rem auto 0;
-  max-width: 28rem;
+/* Manuscrita que va delante (p. ej. "La" FIESTA): en su propia línea,
+   inclinada y montada sobre la esquina superior de las mayúsculas */
+.titulo .mano:first-child {
+  display: block;
+  width: fit-content;
+  margin-bottom: -0.35em;
+  transform: rotate(-8deg);
+  margin-left: 0.4em;
+  transform-origin: left bottom;
 }
 
-/* Bloques con datos (día, hora, lugar) */
-.dato {
-  margin: 1rem 0 0;
-  font-size: 1.3rem;
+.seccion--centro .titulo .mano:first-child {
+  margin-left: auto;
+  margin-right: auto;
+  transform: translateX(-1.6em) rotate(-8deg);
 }
 
-.dato strong {
-  color: var(--tinta);
-  font-weight: 600;
+/* Manuscrita que va detrás (p. ej. "FOTOS, aquí" o "BESO de tres") */
+.titulo .caps + .mano,
+.titulo .mano--detras {
+  margin-left: 0.15em;
+  transform: rotate(-6deg) translateY(0.1em);
 }
 
-/* --- Portada --- */
-.saludo {
-  font-size: clamp(1.8rem, 8vw, 2.4rem);
-  color: var(--terracota);
-  margin-bottom: 0.5rem;
+/* Portada: nombres casi a todo el ancho del móvil */
+.titulo--portada {
+  font-size: clamp(44px, 13.4vw, 96px);
+  margin-bottom: 0;
 }
 
-.titulo-grande {
-  font-size: clamp(3.2rem, 15vw, 5.4rem);
-  line-height: 0.95;
-}
-
-.titulo-grande .nombre {
+.titulo--portada .caps {
   display: block;
 }
 
-.titulo-grande .amp {
+.titulo--portada .caps + .mano--amp,
+.titulo--portada .mano--amp {
   display: block;
-  font-size: 0.55em;
-  color: var(--terracota);
-  margin: 0.1em 0;
+  width: auto;
+  margin: 0.08em 0 0.12em;
+  margin-left: 0;
+  font-size: 0.85em;
+  transform: rotate(-6deg);
 }
 
-.se-casan {
-  font-size: clamp(2rem, 9vw, 2.8rem);
-  color: var(--botella);
-  margin-top: 0.4rem;
+.mano--grande {
+  margin: 14px 0 0;
+  font-size: 22px;
+  transform: rotate(-3deg);
 }
 
 .fecha {
-  margin: 0.6rem 0 0;
-  font-size: 1.35rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 500;
+  margin: 30px 0 0;
 }
 
-.fecha__lugar {
+.fecha .caps {
   display: block;
-  font-size: 0.8em;
-  letter-spacing: 0.25em;
-  color: var(--botella);
+  font-size: clamp(28px, 8.5vw, 44px);
 }
 
+.fecha .etiqueta {
+  margin-top: 10px;
+}
+
+/* -----------------------------------------------------------------
+   6. TEXTOS
+   ----------------------------------------------------------------- */
+.texto {
+  margin: 0 0 16px;
+}
+
+.seccion--centro .texto,
+.seccion--centro .bimbo {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 30rem;
+}
+
+/* Frases de Bimbo: manuscrita, tamaño moderado */
+.bimbo {
+  margin: 28px 0 0;
+  font-family: var(--f-mano);
+  font-size: 15.5px;
+  line-height: 2;
+}
+
+.firma {
+  margin: 36px 0 0;
+  font-family: var(--f-mano);
+  font-size: 16px;
+  line-height: 2;
+}
+
+.nota {
+  margin: 20px 0 0;
+  font-style: italic;
+  font-size: 17px;
+}
+
+/* Indicación de "desliza" */
 .desliza {
-  margin-top: 1rem;
-  font-size: 1.5rem;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.1rem;
+  margin: 32px 0 0;
 }
 
 .desliza svg {
-  animation: flechita 1.6s ease-in-out infinite;
+  animation: desliza 2.4s ease-in-out infinite;
 }
 
-@keyframes flechita {
+@keyframes desliza {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(6px); }
 }
 
-/* --- Programa (lista simple; la línea del tiempo llegará en la fase 4) --- */
-.programa {
-  list-style: none;
-  padding: 0;
-  margin: 1rem auto 0;
-  max-width: 22rem;
+/* -----------------------------------------------------------------
+   7. DATOS PRÁCTICOS: dos columnas con una línea fina en medio
+   (día y hora | lugar y dirección)
+   ----------------------------------------------------------------- */
+.datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  margin: 28px 0 24px;
   text-align: left;
 }
 
-.programa li {
+.seccion--centro .datos {
+  max-width: 26rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.datos__col {
   display: flex;
-  gap: 1rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.datos__col:first-child {
+  padding-right: 18px;
+}
+
+.datos__col + .datos__col {
+  padding-left: 18px;
+  border-left: 1px solid currentColor;
+}
+
+.datos__col:first-child .caps {
+  font-size: 38px;
+}
+
+.datos__col + .datos__col .caps {
+  font-size: 19px;
+  line-height: 1.05;
+}
+
+.datos__dir {
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* -----------------------------------------------------------------
+   8. CUENTA ATRÁS
+   ----------------------------------------------------------------- */
+.cuenta {
+  display: flex;
+  justify-content: center;
+  margin: 28px 0 0;
+}
+
+.cuenta__bloque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+}
+
+.cuenta__bloque + .cuenta__bloque {
+  border-left: 1px solid currentColor;
+}
+
+.cuenta .caps {
+  font-size: clamp(40px, 12vw, 60px);
+}
+
+/* -----------------------------------------------------------------
+   9. PROGRAMA (lista simple; la línea del tiempo llega en la fase 4)
+   ----------------------------------------------------------------- */
+.programa {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.programa li {
+  display: grid;
+  grid-template-columns: 5.4rem 1fr;
   align-items: baseline;
-  padding: 0.45rem 0;
-  border-bottom: 1.5px dashed rgba(42, 75, 160, 0.3);
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(168, 35, 28, 0.25);
 }
 
-.programa__hora {
-  font-family: var(--fuente-titulos);
-  color: var(--terracota);
-  font-size: 1.5rem;
-  min-width: 3.5rem;
+.programa li:first-child {
+  border-top: 1px solid rgba(168, 35, 28, 0.25);
 }
 
-/* --- Código del hotel --- */
+.programa .caps {
+  font-size: 22px;
+}
+
+.programa__que {
+  line-height: 1.3;
+}
+
+.programa__nota {
+  font-style: italic;
+  font-size: 0.9em;
+}
+
+/* -----------------------------------------------------------------
+   10. CÓDIGO DEL HOTEL: solo texto con un subrayado fino
+   ----------------------------------------------------------------- */
 .codigo {
+  margin: 28px 0 0;
+}
+
+.codigo__valor {
   display: inline-block;
-  margin: 0.4rem 0 0;
-  padding: 0.3rem 0.8rem;
-  font-family: var(--fuente-texto);
-  font-weight: 600;
-  font-size: 1.05rem;
-  letter-spacing: 0.08em;
-  color: var(--tinta);
-  background: var(--rosa);
-  border-radius: 0.3rem;
-  word-break: break-all;
-}
-
-/* --- Firma de cierre --- */
-.firma {
-  margin-top: 1.5rem;
-  font-size: 2rem;
-  color: var(--terracota);
-}
-
-/* -----------------------------------------------------------------
-   5. BOTÓN
-   ----------------------------------------------------------------- */
-.boton {
-  margin-top: 1.75rem;
-  padding: 0.9rem 2.2rem;
-  font-family: var(--fuente-titulos);
-  font-size: 1.7rem;
-  color: var(--papel);
-  background: var(--tinta);
+  margin: 10px 0 6px;
+  padding: 0 0 4px;
+  font-family: var(--f-caps);
+  font-weight: 800;
+  font-size: clamp(15px, 4.8vw, 20px);
+  letter-spacing: 0.04em;
+  color: inherit;
+  background: none;
   border: none;
-  /* Bordes irregulares, como dibujado a mano */
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
   cursor: pointer;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  word-break: break-all;
+  text-align: inherit;
 }
 
-.boton:hover {
-  background: var(--botella);
-  transform: rotate(-2deg) scale(1.03);
-}
-
-.boton:focus-visible {
-  outline: 3px dashed var(--terracota);
-  outline-offset: 4px;
+.codigo__ayuda {
+  display: block;
+  font-style: italic;
+  font-size: 14px;
+  opacity: 0.8;
 }
 
 /* -----------------------------------------------------------------
-   6. ILUSTRACIONES
-   Cada <figure class="ilustracion" data-archivo="..."> intenta cargar
-   su PNG. Si aún no existe, se ve un recuadro provisional con el nombre.
+   11. BOTONES: sin relleno, etiqueta en mayúsculas y subrayado a mano
    ----------------------------------------------------------------- */
-.seccion--portada {
-  padding-top: 2.5rem;
-  padding-bottom: 2rem;
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 30px;
+  margin: 32px 0 0;
 }
 
+.seccion--centro .botones {
+  justify-content: center;
+}
+
+.boton {
+  position: relative;
+  display: inline-block;
+  padding: 6px 0 10px;
+  font-family: var(--f-caps);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* El subrayado: un trazo ligeramente irregular dibujado en SVG.
+   Se usa como máscara para que tome el color del texto (también en la preboda). */
+.boton::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 0;
+  height: 7px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.6c22-1.6 41 .9 63.4-.4 23-1.4 41.6-1.9 66.1.3 22.3 2 44.7-.9 67.5-1.2' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.6c22-1.6 41 .9 63.4-.4 23-1.4 41.6-1.9 66.1.3 22.3 2 44.7-.9 67.5-1.2' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  transform-origin: left center;
+  transition: transform 0.35s ease;
+}
+
+.boton:hover::after {
+  transform: scaleX(0.85);
+}
+
+.boton:focus-visible,
+.codigo__valor:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 6px;
+}
+
+.boton--grande {
+  font-size: 15px;
+}
+
+/* -----------------------------------------------------------------
+   12. ILUSTRACIONES
+   Cada <figure class="ilustracion" data-archivo="..."> intenta cargar
+   su PNG. Mientras no exista, se ve un hueco discreto con el nombre.
+   ----------------------------------------------------------------- */
 .ilustracion {
-  margin: 1.5rem auto;
-  width: min(78vw, 20rem);
+  margin: 36px 0;
+  width: min(100%, 22rem);
+}
+
+.seccion--centro .ilustracion {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .ilustracion img {
@@ -280,125 +505,57 @@ body {
   height: auto;
 }
 
-/* Hueco provisional: borde discontinuo azul con el nombre del archivo */
 .ilustracion__hueco {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 1rem;
-  border: 2.5px dashed var(--tinta);
-  border-radius: 1.2rem;
-  color: var(--tinta);
-  font-family: var(--fuente-texto);
-  font-size: 1rem;
-  line-height: 1.3;
+  padding: 16px;
+  border: 1px solid rgba(168, 35, 28, 0.3);
+  font-family: var(--f-caps);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.6;
   overflow-wrap: anywhere;
+  opacity: 0.7;
 }
 
-.ilustracion__hueco::before {
-  content: "🐾";
-  font-size: 2rem;
-  opacity: 0.6;
+/* En la preboda, el hueco en blanco roto */
+.seccion--invertida .ilustracion__hueco {
+  border-color: rgba(246, 242, 234, 0.3);
 }
 
-.seccion--portada .ilustracion {
-  width: min(46vw, 13rem);
-  margin: 1rem auto 0.25rem;
-}
-
-/* -----------------------------------------------------------------
-   7. DECORACIÓN SUELTA (huellas, pelotas, chispitas)
-   Dibujos en SVG dentro del propio CSS: no hay que cargar imágenes.
-   ----------------------------------------------------------------- */
-.deco-capa {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.deco {
-  position: absolute;
-  display: block;
-  width: 2.6rem;
-  height: 2.6rem;
-}
-
-/* El dibujo va en ::before: así el giro (--giro) no choca con el parallax,
-   que mueve el elemento .deco */
-.deco::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-position: center;
-  transform: rotate(var(--giro, 0deg));
-}
-
-/* Huella de perro (tinta azul) */
-.deco--huella::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%232A4BA0' opacity='.75'%3E%3Cpath d='M32 34c-8 0-15 8-15 14 0 5 4 7 8 6 3-1 5-2 7-2s4 1 7 2c4 1 8-1 8-6 0-6-7-14-15-14z'/%3E%3Cellipse cx='16' cy='28' rx='5' ry='7' transform='rotate(-20 16 28)'/%3E%3Cellipse cx='26' cy='16' rx='5' ry='7.5' transform='rotate(-6 26 16)'/%3E%3Cellipse cx='38' cy='16' rx='5' ry='7.5' transform='rotate(6 38 16)'/%3E%3Cellipse cx='48' cy='28' rx='5' ry='7' transform='rotate(20 48 28)'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-/* Pelota de tenis (amarilla con la costura en tinta) */
-.deco--pelota::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='24' fill='%23E8D44D'/%3E%3Cpath d='M12 18c9 6 9 22 0 28M52 18c-9 6-9 22 0 28' fill='none' stroke='%232A4BA0' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%232A4BA0' stroke-width='2.5'/%3E%3C/svg%3E");
-}
-
-/* Chispita (estrella de cuatro puntas) — terracota por defecto */
-.deco--chispa::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4c2 16 6 22 26 28-20 6-24 12-26 28-2-16-6-22-26-28 20-6 24-12 26-28z' fill='%23D2602E'/%3E%3C/svg%3E");
-  transform: scale(0.75) rotate(var(--giro, 0deg));
-}
-
-.deco--chispa.deco--rosa::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4c2 16 6 22 26 28-20 6-24 12-26 28-2-16-6-22-26-28 20-6 24-12 26-28z' fill='%23F2C4CF'/%3E%3C/svg%3E");
-}
-
-.deco--chispa.deco--amarilla::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4c2 16 6 22 26 28-20 6-24 12-26 28-2-16-6-22-26-28 20-6 24-12 26-28z' fill='%23E8D44D'/%3E%3C/svg%3E");
+#portada .ilustracion {
+  width: min(78%, 17rem);
+  margin: 36px auto 0;
 }
 
 /* -----------------------------------------------------------------
-   8. ORDENADOR: contenido centrado y decoración más grande a los lados
+   13. ORDENADOR: contenido centrado y más aire
    ----------------------------------------------------------------- */
 @media (min-width: 768px) {
   body {
-    font-size: 1.35rem;
+    font-size: 20.5px;
   }
 
   .seccion {
-    padding: 6rem 2rem;
+    padding: 128px 48px;
   }
 
-  .deco {
-    width: 3.6rem;
-    height: 3.6rem;
+  .bimbo {
+    font-size: 17px;
   }
 
-  .ilustracion {
-    width: 22rem;
-  }
-
-  .seccion--portada .ilustracion {
-    width: 14rem;
-  }
-}
-
-@media (min-width: 1100px) {
-  .deco {
-    width: 4.4rem;
-    height: 4.4rem;
+  .mano--grande {
+    font-size: 26px;
   }
 }
 
 /* -----------------------------------------------------------------
-   9. MOVIMIENTO REDUCIDO: si el sistema lo pide, nada se mueve
+   14. MOVIMIENTO REDUCIDO: si el sistema lo pide, nada se mueve
    ----------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -406,6 +563,5 @@ body {
   *::after {
     animation: none !important;
     transition: none !important;
-    scroll-behavior: auto !important;
   }
 }

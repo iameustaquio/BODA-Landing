@@ -2,8 +2,8 @@
    Invitación de boda · lógica de la página
    1. Invitado personalizado (?i=CODIGO)
    2. Ilustraciones (PNG definitivo o hueco provisional)
-   3. Animaciones de scroll con GSAP + ScrollTrigger
-   4. Botón de fotos (provisional)
+   3. Animaciones de scroll con GSAP + ScrollTrigger (sobrias)
+   4. Botones provisionales (se conectan en próximas fases)
    ================================================================= */
 
 (function () {
@@ -62,7 +62,7 @@
     var hueco = document.createElement('div');
     hueco.className = 'ilustracion__hueco';
     // (el espacio invisible tras cada / permite partir la línea por ahí)
-    hueco.textContent = ('/' + archivo).replace(/\//g, '/\u200B');
+    hueco.textContent = (archivo).replace(/\//g, '/\u200B');
     figura.appendChild(hueco);
 
     // Imagen definitiva
@@ -77,10 +77,10 @@
   });
 
   /* ---------------------------------------------------------------
-     3. ANIMACIONES DE SCROLL
-     - Textos y títulos: fundido + subida suave.
-     - Ilustraciones: además un pequeño giro y rebote ("saltan" como Bimbo).
-     - Decoración: parallax suave (se mueve más lento que el contenido).
+     3. ANIMACIONES DE SCROLL (sobrias)
+     - Títulos grandes: aparecen palabra a palabra.
+     - Textos: fundido + subida corta (14px).
+     - Ilustraciones: fundido con una rotación muy leve (2-3 grados).
      Si el sistema pide "reducir movimiento" o GSAP no ha cargado,
      no se anima nada y todo se ve normal.
      --------------------------------------------------------------- */
@@ -92,46 +92,70 @@
   var gsap = window.gsap;
   gsap.registerPlugin(window.ScrollTrigger);
 
+  // Parte el texto de cada trozo del título en palabras sueltas
+  // (cada palabra en su <span class="palabra">) para animarlas una a una.
+  function partirEnPalabras(titulo) {
+    var palabras = [];
+    titulo.querySelectorAll('.mano, .caps').forEach(function (trozo) {
+      var texto = trozo.textContent;
+      trozo.textContent = '';
+      texto.split(/(\s+)/).forEach(function (pieza) {
+        if (!pieza) return;
+        if (/^\s+$/.test(pieza)) {
+          trozo.appendChild(document.createTextNode(pieza));
+        } else {
+          var span = document.createElement('span');
+          span.className = 'palabra';
+          span.style.display = 'inline-block';
+          span.textContent = pieza;
+          trozo.appendChild(span);
+          palabras.push(span);
+        }
+      });
+    });
+    return palabras;
+  }
+
   document.querySelectorAll('.seccion').forEach(function (seccion) {
+    var titulo = seccion.querySelector('.titulo');
     var textos = seccion.querySelectorAll('.anima');
     var ilustraciones = seccion.querySelectorAll('.anima-ilustracion');
 
-    // Textos: aparecen uno detrás de otro
-    if (textos.length) {
-      gsap.from(textos, {
+    // Título palabra a palabra
+    if (titulo) {
+      gsap.from(partirEnPalabras(titulo), {
         opacity: 0,
-        y: 28,
-        duration: 0.8,
+        y: 16,
+        duration: 0.7,
         ease: 'power2.out',
-        stagger: 0.12,
-        scrollTrigger: { trigger: seccion, start: 'top 75%', once: true }
+        stagger: 0.09,
+        scrollTrigger: { trigger: titulo, start: 'top 85%', once: true }
       });
     }
 
-    // Ilustraciones: saltito con giro
+    // Textos: fundido y subida corta, uno detrás de otro
+    if (textos.length) {
+      gsap.from(textos, {
+        opacity: 0,
+        y: 14,
+        duration: 0.8,
+        ease: 'power2.out',
+        stagger: 0.1,
+        delay: 0.2,
+        scrollTrigger: { trigger: seccion, start: 'top 70%', once: true }
+      });
+    }
+
+    // Ilustraciones: entrada suave con un giro muy leve
     ilustraciones.forEach(function (ilustracion) {
       gsap.from(ilustracion, {
         opacity: 0,
-        y: 50,
-        rotation: -6,
-        scale: 0.92,
-        duration: 1.1,
-        ease: 'back.out(2.2)',
+        y: 14,
+        rotation: -2.5,
+        duration: 1,
+        ease: 'power2.out',
         scrollTrigger: { trigger: ilustracion, start: 'top 85%', once: true }
       });
-    });
-
-    // Decoración con parallax: cuanto mayor data-velocidad, más se queda atrás
-    seccion.querySelectorAll('.deco').forEach(function (deco) {
-      var velocidad = parseFloat(deco.getAttribute('data-velocidad')) || 0.5;
-      gsap.fromTo(deco,
-        { y: 60 * velocidad },
-        {
-          y: -60 * velocidad,
-          ease: 'none',
-          scrollTrigger: { trigger: seccion, start: 'top bottom', end: 'bottom top', scrub: true }
-        }
-      );
     });
   });
 
@@ -142,14 +166,15 @@
 })();
 
 /* ---------------------------------------------------------------
-   4. BOTÓN "SUBIR MIS FOTOS"
-   De momento no hace nada; la subida a Google Drive llega en la fase 6.
+   4. BOTONES PROVISIONALES
+   Los botones (Cómo llegar, Añadir al calendario, Reservar, Subir
+   mis fotos) y el código del hotel se conectan en las fases 3 y 6.
+   De momento solo evitamos que salten al principio de la página.
    --------------------------------------------------------------- */
 (function () {
-  var boton = document.getElementById('boton-fotos');
-  if (!boton) return;
-  boton.addEventListener('click', function () {
-    boton.textContent = '¡Muy pronto!';
-    setTimeout(function () { boton.textContent = 'Subir mis fotos'; }, 1800);
+  document.querySelectorAll('a.boton[href="#"]').forEach(function (boton) {
+    boton.addEventListener('click', function (evento) {
+      evento.preventDefault();
+    });
   });
 })();

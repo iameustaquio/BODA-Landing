@@ -7,7 +7,7 @@ Landing de una sola página (HTML, CSS y JavaScript puros) pensada para GitHub P
 ```
 index.html          → la página
 css/estilos.css     → colores, tipografías y diseño
-js/main.js          → invitados personalizados, ilustraciones y animaciones
+js/main.js          → invitados personalizados, ilustraciones y animaciones sobrias
 data/invitados.js   → lista de invitados (código, nombre, preboda, idioma)
 img/bimbo/          → ilustraciones de Bimbo (01-portada.png … 12-cierre.png)
 img/deco/           → decoración extra (de momento vacía)
