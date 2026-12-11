@@ -36,6 +36,14 @@
 }
 
 @font-face {
+  font-family: 'Caveat';
+  src: url("../fonts/caveat.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Homemade Apple';
   src: url("../fonts/homemade-apple.woff2") format("woff2");
   font-weight: 400;
@@ -56,7 +64,8 @@
   --vino: #5E1A1F;           /* fondo de la sección invertida (preboda) */
 
   /* Tipografías, cada una con un papel fijo */
-  --f-mano: 'Homemade Apple', cursive;                      /* enlaces, Bimbo, firma */
+  --f-mano: 'Homemade Apple', cursive;                      /* solo palabras de los títulos */
+  --f-bimbo: 'Caveat', 'Homemade Apple', cursive;           /* todo lo que dice Bimbo */
   --f-caps: 'Archivo', 'Helvetica Neue', Arial, sans-serif; /* MAYÚSCULAS */
   --f-texto: 'EB Garamond', Georgia, serif;                 /* texto corrido */
 
@@ -302,22 +311,20 @@ strong {
   margin-right: auto;
 }
 
-/* Frases de Bimbo: manuscrita, tamaño moderado.
-   Homemade Apple tiene trazos muy altos, así que lleva mucho interlineado
-   y un ancho algo menor que el texto normal para que se lea bien. */
+/* TODO lo que dice Bimbo (comentarios, mensaje final de la cuenta atrás,
+   firma...) lleva esta clase: manuscrita legible, del color de la tinta
+   (en la preboda, crema, porque hereda el color de la sección). */
 .bimbo {
   margin: 1.75rem 0 0;
   max-width: 24rem;
-  font-family: var(--f-mano);
-  font-size: 0.9375rem;
-  line-height: 2.15;
+  font-family: var(--f-bimbo);
+  font-weight: 500;
+  font-size: 1.4375rem;     /* 23 px en móvil */
+  line-height: 1.4;
 }
 
 .firma {
-  margin: 2.25rem 0 0;
-  font-family: var(--f-mano);
-  font-size: 1rem;
-  line-height: 2;
+  margin-top: 2.25rem;
 }
 
 .nota {
@@ -421,19 +428,25 @@ strong {
 .cuenta {
   display: flex;
   justify-content: center;
-  margin: 1.75rem 0 0;
+  max-width: 30rem;
+  margin: 1.75rem auto 0;
 }
 
+/* Cuatro columnas iguales (días | horas | minutos | segundos) que
+   siempre caben, incluso en un móvil de 360 px */
 .cuenta__bloque {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  padding: 0 min(4.5vw, 1.125rem);
+  padding: 0 0.25rem;
 }
 
 .cuenta .etiqueta {
-  font-size: min(3.2vw, 0.78rem);
+  font-size: min(2.6vw, 0.75rem);
+  letter-spacing: 0.08em;
 }
 
 .cuenta__bloque + .cuenta__bloque {
@@ -441,7 +454,8 @@ strong {
 }
 
 .cuenta .caps {
-  font-size: min(12vw, 3.75rem);
+  font-size: min(9vw, 3.5rem);
+  font-variant-numeric: tabular-nums;   /* los números no "bailan" al cambiar */
 }
 
 /* -----------------------------------------------------------------
@@ -723,7 +737,7 @@ button.boton {
   }
 
   .bimbo {
-    font-size: 1.0625rem;
+    font-size: 1.5rem;
   }
 
   .mano--grande {

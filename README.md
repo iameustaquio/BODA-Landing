@@ -10,7 +10,7 @@ css/estilos.css     → colores, tipografías y diseño
 js/main.js          → invitados personalizados, ilustraciones y animaciones sobrias
 data/invitados.js   → lista de invitados (código, nombre, preboda, idioma)
 js/vendor/          → GSAP + ScrollTrigger (animaciones), copiados aquí
-fonts/              → tipografías (Archivo, EB Garamond, Homemade Apple)
+fonts/              → tipografías (Archivo, EB Garamond, Homemade Apple, Caveat)
 img/bimbo/          → ilustraciones de Bimbo (01-portada.png … 12-cierre.png)
 img/deco/           → textura de papel (papel.webp y papel-vino.webp)
 img/icono/          → icono «N y E» (pestaña y pantalla de inicio)

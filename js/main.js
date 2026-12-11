@@ -189,7 +189,7 @@
 /* ---------------------------------------------------------------
    4. CUENTA ATRÁS
    Cuenta hasta el sábado 22 de mayo de 2027 a las 13:00, hora de España.
-   Se actualiza sola cada minuto. Si la fecha ya ha pasado, Bimbo lo dice.
+   Se actualiza sola cada segundo. Si la fecha ya ha pasado, Bimbo lo dice.
    --------------------------------------------------------------- */
 (function () {
   var BODA = new Date('2027-05-22T13:00:00+02:00');
@@ -199,6 +199,7 @@
   var dias = document.getElementById('cuenta-dias');
   var horas = document.getElementById('cuenta-horas');
   var minutos = document.getElementById('cuenta-minutos');
+  var segundos = document.getElementById('cuenta-segundos');
 
   function dosCifras(n) {
     return n < 10 ? '0' + n : String(n);
@@ -216,13 +217,14 @@
       return;
     }
 
-    var totalMinutos = Math.floor(falta / 60000);
-    dias.textContent = Math.floor(totalMinutos / 1440);
-    horas.textContent = dosCifras(Math.floor((totalMinutos % 1440) / 60));
-    minutos.textContent = dosCifras(totalMinutos % 60);
+    var totalSegundos = Math.floor(falta / 1000);
+    dias.textContent = Math.floor(totalSegundos / 86400);
+    horas.textContent = dosCifras(Math.floor((totalSegundos % 86400) / 3600));
+    minutos.textContent = dosCifras(Math.floor((totalSegundos % 3600) / 60));
+    segundos.textContent = dosCifras(totalSegundos % 60);
 
-    // Siguiente actualización justo al cambiar de minuto
-    setTimeout(actualizar, (falta % 60000) + 50);
+    // Siguiente actualización justo al cambiar de segundo
+    setTimeout(actualizar, (falta % 1000) + 20);
   }
 
   actualizar();
