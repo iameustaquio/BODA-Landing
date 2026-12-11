@@ -55,27 +55,45 @@
      intenta cargar su imagen. Si existe, se muestra; si no, aparece
      el recuadro provisional con el nombre del archivo esperado.
      Así basta con dejar los PNG en la carpeta para que se vean solos.
+     Todas se cargan en diferido (loading="lazy": solo cuando el
+     invitado se acerca a ellas), salvo la de la portada.
      --------------------------------------------------------------- */
   var figuras = document.querySelectorAll('.ilustracion[data-archivo]');
 
-  figuras.forEach(function (figura) {
+  figuras.forEach(function (figura, n) {
     var archivo = figura.getAttribute('data-archivo');
+    var esPortada = n === 0;
 
     // Hueco provisional (visible mientras no haya imagen)
     var hueco = document.createElement('div');
     hueco.className = 'ilustracion__hueco';
     // (el espacio invisible tras cada / permite partir la línea por ahí)
-    hueco.textContent = (archivo).replace(/\//g, '/\u200B');
+    hueco.textContent = archivo.replace(/\//g, '/\u200B');
     figura.appendChild(hueco);
 
-    // Imagen definitiva
-    var imagen = new Image();
+    // Imagen definitiva: invisible encima del hueco hasta que carga
+    var imagen = document.createElement('img');
     imagen.alt = '';           // decorativa: Bimbo ilustrado
     imagen.decoding = 'async';
+    imagen.className = 'cargando';
+    if (esPortada) {
+      imagen.loading = 'eager';
+      imagen.setAttribute('fetchpriority', 'high');
+    } else {
+      imagen.loading = 'lazy';
+    }
     imagen.onload = function () {
-      figura.replaceChild(imagen, hueco);
+      imagen.className = '';
+      if (hueco.parentNode) figura.removeChild(hueco);
       if (window.ScrollTrigger) window.ScrollTrigger.refresh();
     };
+    imagen.onerror = function () {
+      // Aún no existe el PNG: nos quedamos con el hueco
+      if (imagen.parentNode) figura.removeChild(imagen);
+    };
+    // Primero al documento y después la dirección: si no, el navegador
+    // la descargaría al momento sin respetar la carga diferida
+    figura.appendChild(imagen);
     imagen.src = archivo;
   });
 
@@ -211,10 +229,38 @@
 })();
 
 /* ---------------------------------------------------------------
+   DISPOSITIVO
+   Para adaptar los botones al móvil de cada invitado.
+   --------------------------------------------------------------- */
+var DISPOSITIVO = (function () {
+  var ua = navigator.userAgent || '';
+  var esAndroid = /Android/i.test(ua);
+  // Los iPad modernos se presentan como Mac, pero con pantalla táctil
+  var esIOS = /iPhone|iPad|iPod/i.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  // Navegadores integrados en apps (WhatsApp, Instagram, Facebook...) en Android:
+  // suelen ser un "WebView", que se reconoce por "; wv)" en el UA.
+  var esNavegadorIntegrado = /WhatsApp|FBAN|FBAV|Instagram|; wv\)/i.test(ua);
+  return {
+    android: esAndroid,
+    ios: esIOS,
+    ordenador: !esAndroid && !esIOS,
+    integradoAndroid: esAndroid && esNavegadorIntegrado
+  };
+})();
+
+// Muestra el aviso "abre la invitación en Chrome" (solo tiene sentido en Android)
+function mostrarAvisoWhatsApp(aviso) {
+  if (aviso && DISPOSITIVO.android) aviso.hidden = false;
+}
+
+/* ---------------------------------------------------------------
    5. AÑADIR AL CALENDARIO
-   Cada botón abre un pequeño desplegable con dos opciones:
-   - Apple / Outlook: descarga un archivo .ics creado aquí mismo.
-   - Google Calendar: abre Google Calendar con los datos rellenos.
+   Según el dispositivo:
+   - Android: el botón abre directamente Google Calendar (los .ics
+     suelen fallar en el navegador de WhatsApp para Android).
+   - iPhone: desplegable con "Calendario de Apple" (.ics) y "Google Calendar".
+   - Ordenador: desplegable con "Apple / Outlook" (.ics) y "Google Calendar".
    --------------------------------------------------------------- */
 (function () {
   // Datos de los eventos (horas en hora de España)
@@ -353,7 +399,25 @@
     var boton = cal.querySelector('.calendario__boton');
     var menu = cal.querySelector('.calendario__menu');
 
-    cal.querySelector('[data-tipo="google"]').href = enlaceGoogle(ev);
+    var opcionIcs = cal.querySelector('[data-tipo="ics"]');
+    var opcionGoogle = cal.querySelector('[data-tipo="google"]');
+    opcionGoogle.href = enlaceGoogle(ev);
+
+    // En iPhone, el .ics se abre con el Calendario de Apple
+    if (DISPOSITIVO.ios) opcionIcs.textContent = 'Calendario de Apple';
+
+    // En Android, el propio botón abre Google Calendar, sin desplegable
+    if (DISPOSITIVO.android) {
+      boton.addEventListener('click', function () {
+        window.open(enlaceGoogle(ev), '_blank', 'noopener');
+      });
+      // En el navegador integrado de WhatsApp, avisamos por si acaso
+      if (DISPOSITIVO.integradoAndroid) {
+        var aviso = cal.closest('.contenido').querySelector('[data-aviso-whatsapp]');
+        mostrarAvisoWhatsApp(aviso);
+      }
+      return;
+    }
 
     boton.addEventListener('click', function (evento) {
       evento.stopPropagation();
@@ -363,12 +427,12 @@
       boton.setAttribute('aria-expanded', String(abrir));
     });
 
-    cal.querySelector('[data-tipo="ics"]').addEventListener('click', function () {
+    opcionIcs.addEventListener('click', function () {
       descargarIcs(clave);
       cerrarTodos();
     });
 
-    cal.querySelector('[data-tipo="google"]').addEventListener('click', function () {
+    opcionGoogle.addEventListener('click', function () {
       cerrarTodos();
     });
   });
@@ -401,36 +465,52 @@
     temporizador = setTimeout(function () { ayuda.textContent = textoAyuda; }, 2000);
   }
 
+  // Si no se puede copiar: seleccionamos el código para copiarlo a mano
   function seleccionar() {
     var rango = document.createRange();
     rango.selectNodeContents(codigo);
     var seleccion = window.getSelection();
     seleccion.removeAllRanges();
     seleccion.addRange(rango);
+    ayuda.textContent = 'mantén pulsado para copiarlo';
+    mostrarAvisoWhatsApp(document.getElementById('codigo-aviso'));
   }
 
-  // Método antiguo, por si el navegador no tiene el portapapeles moderno
-  function copiarAntiguo() {
-    seleccionar();
+  // Método antiguo (algunos navegadores integrados no tienen el moderno):
+  // un campo de texto oculto, se selecciona y execCommand('copy')
+  function copiarAntiguo(texto) {
+    var campo = document.createElement('textarea');
+    campo.value = texto;
+    campo.setAttribute('readonly', '');
+    campo.style.position = 'fixed';
+    campo.style.top = '0';
+    campo.style.left = '0';
+    campo.style.opacity = '0';
+    campo.style.fontSize = '16px';   // evita que el iPhone haga zoom
+    document.body.appendChild(campo);
+    campo.focus();
+    campo.select();
+    campo.setSelectionRange(0, texto.length);
     var hecho = false;
     try { hecho = document.execCommand('copy'); } catch (e) { hecho = false; }
+    document.body.removeChild(campo);
     if (hecho) {
-      window.getSelection().removeAllRanges();
       avisar('¡copiado!');
     } else {
-      // No se ha podido: dejamos el texto seleccionado para copiarlo a mano
-      ayuda.textContent = 'mantén pulsado para copiarlo';
+      seleccionar();
     }
   }
 
   codigo.addEventListener('click', function () {
     var texto = codigo.textContent.trim();
-    if (navigator.clipboard && window.isSecureContext) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(texto).then(function () {
         avisar('¡copiado!');
-      }, copiarAntiguo);
+      }, function () {
+        copiarAntiguo(texto);
+      });
     } else {
-      copiarAntiguo();
+      copiarAntiguo(texto);
     }
   });
 })();

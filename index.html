@@ -11,13 +11,35 @@
   <meta name="description" content="Invitación de boda de Natalia y Eustaquio. Badajoz, 22 de mayo de 2027.">
   <meta name="theme-color" content="#F6F2EA">
 
-  <!-- Tipografías (Google Fonts), cada una con un papel fijo:
-       - Homemade Apple: manuscrita para palabras de enlace, frases de Bimbo y firma
-       - Archivo (500 y 800): mayúsculas para títulos, nombres, fechas, horas y etiquetas
-       - EB Garamond: serif para el texto corrido -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Homemade+Apple&display=swap" rel="stylesheet">
+  <!-- Solo modo claro: que Chrome, Samsung Internet o WhatsApp en modo
+       oscuro no inviertan los colores de la invitación -->
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light">
+
+  <!-- Vista previa al compartir el enlace (WhatsApp, Telegram, etc.) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Natalia &amp; Eustaquio se casan">
+  <meta property="og:description" content="22 · 05 · 2027 · Badajoz. Bimbo os lo cuenta todo aquí 🐾">
+  <meta property="og:url" content="https://iameustaquio.github.io/BODA-Landing/">
+  <meta property="og:image" content="https://iameustaquio.github.io/BODA-Landing/img/og-preview.jpg">
+  <meta property="og:image:secure_url" content="https://iameustaquio.github.io/BODA-Landing/img/og-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Natalia y Eustaquio se casan · 22 · 05 · 2027 · Badajoz">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Iconos: pestaña del navegador y pantalla de inicio del móvil -->
+  <link rel="icon" href="img/icono/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="img/icono/icono-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="img/icono/apple-touch-icon.png">
+
+  <!-- Precarga de lo que se ve nada más abrir: las letras de la portada
+       y la textura del papel -->
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/homemade-apple.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="img/deco/papel.webp" as="image" type="image/webp">
 
   <link rel="stylesheet" href="css/estilos.css">
 </head>
@@ -115,6 +137,7 @@
             </span>
           </span>
         </p>
+        <p class="aviso" data-aviso-whatsapp hidden>Si no funciona, abre la invitación en Chrome (⋮ → Abrir en Chrome)</p>
       </div>
     </section>
 
@@ -147,6 +170,7 @@
             </span>
           </span>
         </p>
+        <p class="aviso" data-aviso-whatsapp hidden>Si no funciona, abre la invitación en Chrome (⋮ → Abrir en Chrome)</p>
       </div>
     </section>
 
@@ -230,6 +254,7 @@
           <!-- Al tocarlo se copia al portapapeles (ver js/main.js) -->
           <button type="button" class="codigo__valor" id="codigo-hotel">BODAEUSTAQUIOYNATALIA</button>
           <span class="codigo__ayuda" id="codigo-ayuda" aria-live="polite">tócalo para copiarlo</span>
+          <span class="aviso" id="codigo-aviso" hidden>Si no funciona, abre la invitación en Chrome (⋮ → Abrir en Chrome)</span>
         </div>
         <p class="bimbo anima">Por cierto: en este hotel admiten perros. Así que ya veré en cuál de vuestras habitaciones me cuelo. Dejad la puerta entornada.</p>
         <p class="botones anima">
@@ -271,9 +296,10 @@
   <!-- Datos de los invitados (se carga antes que la lógica) -->
   <script src="data/invitados.js"></script>
 
-  <!-- GSAP + ScrollTrigger para las animaciones de scroll -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <!-- GSAP 3.12.7 + ScrollTrigger para las animaciones de scroll
+       (copiados en js/vendor para no depender de otra web al abrir) -->
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/vendor/ScrollTrigger.min.js"></script>
 
   <!-- Lógica de la página -->
   <script src="js/main.js"></script>

@@ -9,8 +9,12 @@ index.html          → la página
 css/estilos.css     → colores, tipografías y diseño
 js/main.js          → invitados personalizados, ilustraciones y animaciones sobrias
 data/invitados.js   → lista de invitados (código, nombre, preboda, idioma)
+js/vendor/          → GSAP + ScrollTrigger (animaciones), copiados aquí
+fonts/              → tipografías (Archivo, EB Garamond, Homemade Apple)
 img/bimbo/          → ilustraciones de Bimbo (01-portada.png … 12-cierre.png)
-img/deco/           → decoración extra (de momento vacía)
+img/deco/           → textura de papel (papel.webp y papel-vino.webp)
+img/icono/          → icono «N y E» (pestaña y pantalla de inicio)
+img/og-preview.jpg  → imagen de la vista previa al compartir por WhatsApp
 ```
 
 ## Cómo verla en tu ordenador
@@ -22,7 +26,8 @@ img/deco/           → decoración extra (de momento vacía)
 
 ## Ilustraciones
 
-Deja tus PNG (fondo transparente) en `img/bimbo/` con estos nombres y aparecerán solos
+Deja tus PNG (fondo transparente, **máximo 1000 px de ancho** para que la web
+cargue rápido en el móvil) en `img/bimbo/` con estos nombres y aparecerán solos
 en lugar de los recuadros provisionales:
 
 01-portada · 02-beso-de-tres · 03-cuenta-atras · 04-preboda · 05-ayuntamiento · 06-taxi ·
