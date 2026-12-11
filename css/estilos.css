@@ -355,6 +355,11 @@ strong {
   margin-top: 1.5rem;
 }
 
+/* Texto normal justo después de una frase de Bimbo */
+.bimbo + .texto {
+  margin-top: 1.25rem;
+}
+
 .nota {
   margin: 1.25rem 0 0;
   font-style: italic;
