@@ -2,7 +2,7 @@
    Invitación de boda · lógica de la página
    1. Invitado personalizado (?i=CODIGO)
    2. Ilustraciones (PNG definitivo o hueco provisional)
-   3. Animaciones de scroll con GSAP + ScrollTrigger (sobrias)
+   3. Aparición de cada sección (la lanza la correa, ver js/correa.js)
    4. Cuenta atrás
    5. Añadir al calendario (.ics y Google Calendar)
    6. Copiar el código del hotel
@@ -85,7 +85,8 @@
     imagen.onload = function () {
       imagen.className = '';
       if (hueco.parentNode) figura.removeChild(hueco);
-      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+      // La altura de la sección cambia: recalculamos la correa
+      if (window.recalcularCorrea) window.recalcularCorrea();
     };
     imagen.onerror = function () {
       // Aún no existe el PNG: nos quedamos con el hueco
@@ -98,20 +99,26 @@
   });
 
   /* ---------------------------------------------------------------
-     3. ANIMACIONES DE SCROLL (sobrias)
-     - Títulos grandes: aparecen palabra a palabra.
+     3. APARICIÓN DE CADA SECCIÓN (sobria)
+     - Títulos grandes: palabra a palabra.
      - Textos: fundido + subida corta (14px).
      - Ilustraciones: fundido con una rotación muy leve (2-3 grados).
+     Cada sección aparece cuando la PUNTA DE LA CORREA llega a ella
+     (ver js/correa.js, que llama a window.revelarSeccion).
      Si el sistema pide "reducir movimiento" o GSAP no ha cargado,
      no se anima nada y todo se ve normal.
      --------------------------------------------------------------- */
   var reducirMovimiento = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (reducirMovimiento || !window.gsap || !window.ScrollTrigger) return;
+  window.ANIMAR = !reducirMovimiento && !!window.gsap;
+
+  // Por defecto (sin animación) revelar no hace nada: todo ya está visible
+  window.revelarSeccion = function () {};
+
+  if (!window.ANIMAR) return;
 
   var gsap = window.gsap;
-  gsap.registerPlugin(window.ScrollTrigger);
 
   // Parte el texto de cada trozo del título en palabras sueltas
   // (cada palabra en su <span class="palabra">) para animarlas una a una.
@@ -137,53 +144,37 @@
     return palabras;
   }
 
+  // Una animación en pausa por sección; se lanza una sola vez
+  var animaciones = new Map();
+
   document.querySelectorAll('.seccion').forEach(function (seccion) {
+    var tl = gsap.timeline({ paused: true });
     var titulo = seccion.querySelector('.titulo');
     var textos = seccion.querySelectorAll('.anima');
     var ilustraciones = seccion.querySelectorAll('.anima-ilustracion');
 
-    // Título palabra a palabra
     if (titulo) {
-      gsap.from(partirEnPalabras(titulo), {
-        opacity: 0,
-        y: 16,
-        duration: 0.7,
-        ease: 'power2.out',
-        stagger: 0.09,
-        scrollTrigger: { trigger: titulo, start: 'top 85%', once: true }
-      });
+      tl.from(partirEnPalabras(titulo), {
+        opacity: 0, y: 16, duration: 0.7, ease: 'power2.out', stagger: 0.09
+      }, 0);
     }
-
-    // Textos: fundido y subida corta, uno detrás de otro
-    if (textos.length) {
-      gsap.from(textos, {
-        opacity: 0,
-        y: 14,
-        duration: 0.8,
-        ease: 'power2.out',
-        stagger: 0.1,
-        delay: 0.2,
-        scrollTrigger: { trigger: seccion, start: 'top 70%', once: true }
-      });
-    }
-
-    // Ilustraciones: entrada suave con un giro muy leve
     ilustraciones.forEach(function (ilustracion) {
-      gsap.from(ilustracion, {
-        opacity: 0,
-        y: 14,
-        rotation: -2.5,
-        duration: 1,
-        ease: 'power2.out',
-        scrollTrigger: { trigger: ilustracion, start: 'top 85%', once: true }
-      });
+      tl.from(ilustracion, {
+        opacity: 0, y: 14, rotation: -2.5, duration: 1, ease: 'power2.out'
+      }, 0.15);
     });
+    if (textos.length) {
+      tl.from(textos, {
+        opacity: 0, y: 14, duration: 0.8, ease: 'power2.out', stagger: 0.1
+      }, 0.25);
+    }
+    animaciones.set(seccion, tl);
   });
 
-  // Al terminar de cargar fuentes e imágenes, recalculamos posiciones
-  window.addEventListener('load', function () {
-    window.ScrollTrigger.refresh();
-  });
+  window.revelarSeccion = function (seccion) {
+    var tl = animaciones.get(seccion);
+    if (tl && !tl.isActive() && tl.progress() === 0) tl.play();
+  };
 })();
 
 /* ---------------------------------------------------------------

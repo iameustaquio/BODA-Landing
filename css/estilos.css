@@ -61,6 +61,11 @@
   --f-caps: 'Archivo', 'Helvetica Neue', Arial, sans-serif; /* MAYÚSCULAS */
   --f-texto: 'EB Garamond', Georgia, serif;                 /* texto corrido */
 
+  /* Punto de inicio de la correa en el collar de Bimbo, dentro de la
+     ilustración de la portada (0 = izquierda/arriba, 1 = derecha/abajo) */
+  --correa-collar-x: 0.47;
+  --correa-collar-y: 0.55;
+
   /* Retícula */
   --margen: 1.75rem;            /* margen lateral mínimo en móvil */
   --ancho-max: 36rem;        /* ancho cómodo de lectura en ordenador */
@@ -161,7 +166,13 @@ strong {
   display: none;
 }
 
+main {
+  position: relative;      /* la correa se coloca respecto a main */
+}
+
 .contenido {
+  position: relative;
+  z-index: 2;              /* el contenido siempre por encima de la correa */
   container-type: inline-size;   /* para adaptar los datos al ancho real (ver .datos) */
   width: 100%;
   overflow-wrap: break-word;
@@ -172,29 +183,54 @@ strong {
 .seccion--centro .contenido { text-align: center; }
 .seccion--izq .contenido    { text-align: left; }
 
-/* Separador a mano alzada entre secciones */
-.seccion + .seccion::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 140px;
-  height: 18px;
-  transform: translate(-50%, -50%);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 18'%3E%3Cpath d='M3 10.5c9-3.2 15.5 2.6 24.6.2 8.8-2.4 13.7-5.6 23.5-3.1 9.4 2.4 14.9 4.6 24.8 1.6 9.6-2.9 15.3-3.4 25.1-.6 8.1 2.3 15.1 2.8 23.8-.4 5.2-1.9 9.4-1.6 12.2-.9' fill='none' stroke='%23A8231C' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
-}
-
-/* Junto a la sección invertida no hace falta separador */
-.seccion--invertida::before,
-.seccion--invertida + .seccion::before {
-  display: none;
-}
-
 /* Sección invertida (preboda): fondo vino a sangre, todo en blanco roto */
 .seccion--invertida {
   background: var(--vino) url("../img/deco/papel-vino.webp");
   background-size: 400px 400px;
   color: var(--papel);
+}
+
+/* -----------------------------------------------------------------
+   LA CORREA DE BIMBO (ver js/correa.js)
+   Un SVG detrás del contenido: por encima del fondo de las secciones
+   (para verse también sobre el vino de la preboda) y por debajo de
+   los textos. Doble trazo fino: tinta con una línea de papel dentro.
+   ----------------------------------------------------------------- */
+.correa {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.correa path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.correa__fuera {
+  stroke: var(--tinta);
+  stroke-width: 3.4;
+}
+
+.correa__dentro {
+  stroke: var(--papel);
+  stroke-width: 1;
+}
+
+/* En la preboda: crema sobre el vino */
+.correa__fuera.correa--crema  { stroke: var(--papel); }
+.correa__dentro.correa--crema { stroke: var(--vino); }
+
+/* Anillas de EL PLAN: cada hora queda colgada de la correa */
+.correa__anilla {
+  fill: var(--papel);
+  stroke: var(--tinta);
+  stroke-width: 1.5;
+  transition: opacity 0.3s ease;
 }
 
 /* -----------------------------------------------------------------
