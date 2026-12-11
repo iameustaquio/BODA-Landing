@@ -42,12 +42,12 @@
   <link rel="preload" href="fonts/caveat.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/deco/papel.webp" as="image" type="image/webp">
 
-  <link rel="stylesheet" href="css/estilos.css">
+  <!-- ?v=7: número de versión. Súbelo cada vez que cambies el CSS o el JS
+       para que los móviles no usen la copia vieja guardada en caché -->
+  <link rel="stylesheet" href="css/estilos.css?v=7">
 </head>
 <body>
 
-  <!-- Textura de papel de algodón (filtro SVG, ver estilos.css) -->
-  <div class="papel" aria-hidden="true"></div>
 
   <main>
 
@@ -87,9 +87,11 @@
       <div class="contenido">
         <h2 class="titulo"><span class="mano">Un</span> <span class="caps">Beso</span> <span class="mano">de tres</span></h2>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/02-beso-de-tres.png"></figure>
-        <p class="texto anima">Natalia es mi humana. Eustaquio es el que llegó después y se quedó.</p>
-        <p class="texto anima">Cada vez que intentan darse un beso, yo me meto en medio. En casa lo llaman <strong>«beso de tres»</strong>. Yo lo llamo «hacer mi trabajo».</p>
-        <p class="texto anima">Ahora resulta que se casan. Pues nada… habrá que ir.</p>
+        <div class="bimbo anima">
+          <p>Natalia es mi humana. Eustaquio es el que llegó después y se quedó.</p>
+          <p>Cada vez que intentan darse un beso, yo me meto en medio. En casa lo llaman <strong>«beso de tres»</strong>. Yo lo llamo «hacer mi trabajo».</p>
+          <p>Ahora resulta que se casan. Pues nada… habrá que ir.</p>
+        </div>
       </div>
     </section>
 
@@ -101,10 +103,10 @@
         <h2 class="titulo"><span class="caps">Quedan</span><span class="mano mano--detras">…</span></h2>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/03-cuenta-atras.png"></figure>
         <p class="cuenta anima" id="cuenta">
-          <span class="cuenta__bloque"><span class="caps" id="cuenta-dias">XX</span><span class="etiqueta">días</span></span>
-          <span class="cuenta__bloque"><span class="caps" id="cuenta-horas">XX</span><span class="etiqueta">horas</span></span>
-          <span class="cuenta__bloque"><span class="caps" id="cuenta-minutos">XX</span><span class="etiqueta">minutos</span></span>
-          <span class="cuenta__bloque"><span class="caps" id="cuenta-segundos">XX</span><span class="etiqueta">segundos</span></span>
+          <span class="cuenta__bloque"><span class="caps" id="cuenta-dias">--</span><span class="etiqueta">días</span></span>
+          <span class="cuenta__bloque"><span class="caps" id="cuenta-horas">--</span><span class="etiqueta">horas</span></span>
+          <span class="cuenta__bloque"><span class="caps" id="cuenta-minutos">--</span><span class="etiqueta">minutos</span></span>
+          <span class="cuenta__bloque"><span class="caps" id="cuenta-segundos">--</span><span class="etiqueta">segundos</span></span>
         </p>
         <p class="bimbo anima" id="cuenta-bimbo">Yo mientras tanto me echo al sol.</p>
       </div>
@@ -160,8 +162,10 @@
             <span class="datos__dir">Plaza de España, 1</span>
           </div>
         </div>
-        <p class="texto anima">Aquí se dan el «sí, quiero». A mí no me dejan entrar… de momento. Estoy negociando.</p>
-        <p class="bimbo anima">Llegad unos minutos antes. Los novios pueden llegar tarde; vosotros no.</p>
+        <div class="bimbo anima">
+          <p>Aquí se dan el «sí, quiero». A mí no me dejan entrar… de momento. Estoy negociando.</p>
+          <p>Llegad unos minutos antes. Los novios pueden llegar tarde; vosotros no.</p>
+        </div>
         <p class="botones anima">
           <a href="https://www.google.com/maps/search/?api=1&amp;query=Ayuntamiento+de+Badajoz+Plaza+de+Espa%C3%B1a+1" class="boton" target="_blank" rel="noopener">Cómo llegar</a>
           <span class="calendario" data-evento="boda">
@@ -224,7 +228,7 @@
           <li class="anima"><span class="caps">13:00</span><span class="programa__que">«Sí, quiero» en el Ayuntamiento</span></li>
           <li class="anima"><span class="caps">14:30</span><span class="programa__que">Picoteo en la terraza de El Sigar</span></li>
           <li class="anima"><span class="caps">Después</span><span class="programa__que">Comida</span></li>
-          <li class="anima"><span class="caps">20:30</span><span class="programa__que">Recena <span class="programa__nota">(la mejor parte, según yo)</span></span></li>
+          <li class="anima"><span class="caps">20:30</span><span class="programa__que">Recena <span class="bimbo bimbo--en-linea">(la mejor parte, según yo)</span></span></li>
           <li class="anima"><span class="caps">???</span><span class="programa__que">Hasta que el cuerpo aguante</span></li>
         </ol>
       </div>
@@ -237,8 +241,8 @@
       <div class="contenido">
         <h2 class="titulo"><span class="mano">¿Qué me</span> <span class="caps">Pongo?</span></h2>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/09-abanico.png"></figure>
-        <p class="texto anima"><strong>No hay código de vestimenta.</strong> Yo voy en pelotas y nadie se queja.</p>
-        <p class="texto anima">Eso sí: es mayo en Badajoz y la terraza es al aire libre. Habrá sombrillas, pero <strong>id con ropa fresquita</strong>. Las gafas de sol no están de más.</p>
+        <p class="texto anima"><strong>No hay código de vestimenta.</strong> Eso sí: es mayo en Badajoz y la terraza es al aire libre. Habrá sombrillas, pero <strong>id con ropa fresquita</strong>. Las gafas de sol no están de más.</p>
+        <p class="bimbo anima">Yo voy en pelotas y nadie se queja.</p>
       </div>
     </section>
 
@@ -288,7 +292,7 @@
       <div class="contenido">
         <h2 class="titulo"><span class="mano">¡Nos vemos el</span> <span class="caps">22!</span></h2>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/12-cierre.png"></figure>
-        <p class="texto anima">Traed hambre, ganas de fiesta y, si podéis, alguna pelota.</p>
+        <p class="bimbo anima">Traed hambre, ganas de fiesta y, si podéis, alguna pelota.</p>
         <p class="bimbo firma anima">Firmado: Bimbo (y Natalia y Eustaquio, que también vienen)</p>
       </div>
     </section>
@@ -296,7 +300,7 @@
   </main>
 
   <!-- Datos de los invitados (se carga antes que la lógica) -->
-  <script src="data/invitados.js"></script>
+  <script src="data/invitados.js?v=7"></script>
 
   <!-- GSAP 3.12.7 + ScrollTrigger para las animaciones de scroll
        (copiados en js/vendor para no depender de otra web al abrir) -->
@@ -304,6 +308,6 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
 
   <!-- Lógica de la página -->
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=7"></script>
 </body>
 </html>

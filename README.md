@@ -24,6 +24,11 @@ img/og-preview.jpg  → imagen de la vista previa al compartir por WhatsApp
 3. Para probar un invitado, añade `?i=CODIGO` al final de la dirección, por ejemplo
    `.../index.html?i=K7M2QX`.
 
+## Reglas para futuros cambios
+
+- **Textos de Bimbo:** todo lo que dice Bimbo en primera persona («yo», «me», «mi humana»…) va con la clase `.bimbo` (letra Caveat). Los datos prácticos e informativos van en texto normal (EB Garamond).
+- **Versión:** al cambiar el CSS o el JS, sube el número `?v=` de `index.html` (en los tres archivos a la vez) para que los móviles no usen la copia vieja guardada en caché.
+
 ## Ilustraciones
 
 Deja tus PNG (fondo transparente, **máximo 1000 px de ancho** para que la web

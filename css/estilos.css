@@ -311,8 +311,11 @@ strong {
   margin-right: auto;
 }
 
-/* TODO lo que dice Bimbo (comentarios, mensaje final de la cuenta atrás,
-   firma...) lleva esta clase: manuscrita legible, del color de la tinta
+/* REGLA: TODO lo que dice Bimbo en primera persona ("yo", "me", "mi
+   humana"...) lleva la clase .bimbo, ahora y en el futuro: comentarios,
+   párrafos de la historia, mensaje final de la cuenta atrás, firma...
+   Los datos prácticos e informativos se quedan en EB Garamond (.texto).
+   Esta clase: manuscrita legible, del color de la tinta
    (en la preboda, crema, porque hereda el color de la sección). */
 .bimbo {
   margin: 1.75rem 0 0;
@@ -323,8 +326,29 @@ strong {
   line-height: 1.4;
 }
 
+/* Un bloque de Bimbo con varias frases: un pequeño espacio entre ellas */
+.bimbo p {
+  margin: 0;
+}
+
+.bimbo p + p {
+  margin-top: 0.6rem;
+}
+
+.bimbo strong {
+  font-weight: 700;
+}
+
+/* Frase de Bimbo dentro de una línea de texto (p. ej. en El Plan) */
+.bimbo--en-linea {
+  display: inline;
+  margin: 0;
+  max-width: none;
+  line-height: 1;
+}
+
 .firma {
-  margin-top: 2.25rem;
+  margin-top: 1rem;
 }
 
 .nota {
@@ -454,7 +478,7 @@ strong {
 }
 
 .cuenta .caps {
-  font-size: min(9vw, 3.5rem);
+  font-size: min(7.5vw, 3rem);
   font-variant-numeric: tabular-nums;   /* los números no "bailan" al cambiar */
 }
 
@@ -488,10 +512,6 @@ strong {
   line-height: 1.3;
 }
 
-.programa__nota {
-  font-style: italic;
-  font-size: 0.9em;
-}
 
 /* -----------------------------------------------------------------
    10. CÓDIGO DEL HOTEL: solo texto con un subrayado fino
