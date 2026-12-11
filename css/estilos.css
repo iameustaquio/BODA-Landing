@@ -1,0 +1,411 @@
+/* =================================================================
+   Invitación de boda · Natalia & Eustaquio
+   Hoja de estilos principal
+   ================================================================= */
+
+/* -----------------------------------------------------------------
+   1. VARIABLES: colores, tipografías y medidas
+   ----------------------------------------------------------------- */
+:root {
+  /* Paleta */
+  --papel: #F4EEE3;          /* fondo crema */
+  --tinta: #2A4BA0;          /* azul tinta: títulos y destacados */
+  --botella: #2F5D3A;        /* verde botella */
+  --terracota: #D2602E;
+  --rosa: #F2C4CF;           /* rosa empolvado */
+  --pelota: #E8D44D;         /* amarillo pelota de tenis */
+  --texto: #1E2A4A;          /* azul casi negro para el texto general */
+
+  /* Tipografías
+     Títulos: prueba a cambiar 'Caveat Brush' por 'Gochi Hand' o 'Permanent Marker' */
+  --fuente-titulos: 'Caveat Brush', 'Gochi Hand', cursive;
+  --fuente-texto: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+
+  /* Ancho máximo del contenido (cómodo para leer en ordenador) */
+  --ancho-max: 34rem;
+}
+
+/* -----------------------------------------------------------------
+   2. BASE
+   ----------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--papel);
+  color: var(--texto);
+  font-family: var(--fuente-texto);
+  font-size: 1.25rem;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Grano de papel: ruido generado con un filtro SVG (no pesa nada).
+   Va fijo encima de todo, muy transparente y sin bloquear clics. */
+.grano {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.28  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* -----------------------------------------------------------------
+   3. SECCIONES: cada una ocupa más o menos una pantalla de móvil
+   ----------------------------------------------------------------- */
+.seccion {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5rem 1.5rem;
+}
+
+/* La sección oculta (preboda) no ocupa espacio */
+.seccion[hidden] {
+  display: none;
+}
+
+.contenido {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--ancho-max);
+  text-align: center;
+}
+
+/* -----------------------------------------------------------------
+   4. TEXTOS
+   ----------------------------------------------------------------- */
+.titulo,
+.titulo-grande,
+.saludo,
+.se-casan,
+.desliza,
+.firma {
+  font-family: var(--fuente-titulos);
+  font-weight: 400;
+  color: var(--tinta);
+  margin: 0;
+}
+
+.titulo {
+  font-size: clamp(2.8rem, 11vw, 4rem);
+  line-height: 1;
+  margin-bottom: 1.25rem;
+}
+
+.texto {
+  margin: 1rem auto 0;
+  max-width: 28rem;
+}
+
+/* Bloques con datos (día, hora, lugar) */
+.dato {
+  margin: 1rem 0 0;
+  font-size: 1.3rem;
+}
+
+.dato strong {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+/* --- Portada --- */
+.saludo {
+  font-size: clamp(1.8rem, 8vw, 2.4rem);
+  color: var(--terracota);
+  margin-bottom: 0.5rem;
+}
+
+.titulo-grande {
+  font-size: clamp(3.2rem, 15vw, 5.4rem);
+  line-height: 0.95;
+}
+
+.titulo-grande .nombre {
+  display: block;
+}
+
+.titulo-grande .amp {
+  display: block;
+  font-size: 0.55em;
+  color: var(--terracota);
+  margin: 0.1em 0;
+}
+
+.se-casan {
+  font-size: clamp(2rem, 9vw, 2.8rem);
+  color: var(--botella);
+  margin-top: 0.4rem;
+}
+
+.fecha {
+  margin: 0.6rem 0 0;
+  font-size: 1.35rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.fecha__lugar {
+  display: block;
+  font-size: 0.8em;
+  letter-spacing: 0.25em;
+  color: var(--botella);
+}
+
+.desliza {
+  margin-top: 1rem;
+  font-size: 1.5rem;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.desliza svg {
+  animation: flechita 1.6s ease-in-out infinite;
+}
+
+@keyframes flechita {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(6px); }
+}
+
+/* --- Programa (lista simple; la línea del tiempo llegará en la fase 4) --- */
+.programa {
+  list-style: none;
+  padding: 0;
+  margin: 1rem auto 0;
+  max-width: 22rem;
+  text-align: left;
+}
+
+.programa li {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.45rem 0;
+  border-bottom: 1.5px dashed rgba(42, 75, 160, 0.3);
+}
+
+.programa__hora {
+  font-family: var(--fuente-titulos);
+  color: var(--terracota);
+  font-size: 1.5rem;
+  min-width: 3.5rem;
+}
+
+/* --- Código del hotel --- */
+.codigo {
+  display: inline-block;
+  margin: 0.4rem 0 0;
+  padding: 0.3rem 0.8rem;
+  font-family: var(--fuente-texto);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  color: var(--tinta);
+  background: var(--rosa);
+  border-radius: 0.3rem;
+  word-break: break-all;
+}
+
+/* --- Firma de cierre --- */
+.firma {
+  margin-top: 1.5rem;
+  font-size: 2rem;
+  color: var(--terracota);
+}
+
+/* -----------------------------------------------------------------
+   5. BOTÓN
+   ----------------------------------------------------------------- */
+.boton {
+  margin-top: 1.75rem;
+  padding: 0.9rem 2.2rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.7rem;
+  color: var(--papel);
+  background: var(--tinta);
+  border: none;
+  /* Bordes irregulares, como dibujado a mano */
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.boton:hover {
+  background: var(--botella);
+  transform: rotate(-2deg) scale(1.03);
+}
+
+.boton:focus-visible {
+  outline: 3px dashed var(--terracota);
+  outline-offset: 4px;
+}
+
+/* -----------------------------------------------------------------
+   6. ILUSTRACIONES
+   Cada <figure class="ilustracion" data-archivo="..."> intenta cargar
+   su PNG. Si aún no existe, se ve un recuadro provisional con el nombre.
+   ----------------------------------------------------------------- */
+.seccion--portada {
+  padding-top: 2.5rem;
+  padding-bottom: 2rem;
+}
+
+.ilustracion {
+  margin: 1.5rem auto;
+  width: min(78vw, 20rem);
+}
+
+.ilustracion img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Hueco provisional: borde discontinuo azul con el nombre del archivo */
+.ilustracion__hueco {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 2.5px dashed var(--tinta);
+  border-radius: 1.2rem;
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  font-size: 1rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.ilustracion__hueco::before {
+  content: "🐾";
+  font-size: 2rem;
+  opacity: 0.6;
+}
+
+.seccion--portada .ilustracion {
+  width: min(46vw, 13rem);
+  margin: 1rem auto 0.25rem;
+}
+
+/* -----------------------------------------------------------------
+   7. DECORACIÓN SUELTA (huellas, pelotas, chispitas)
+   Dibujos en SVG dentro del propio CSS: no hay que cargar imágenes.
+   ----------------------------------------------------------------- */
+.deco-capa {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.deco {
+  position: absolute;
+  display: block;
+  width: 2.6rem;
+  height: 2.6rem;
+}
+
+/* El dibujo va en ::before: así el giro (--giro) no choca con el parallax,
+   que mueve el elemento .deco */
+.deco::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  transform: rotate(var(--giro, 0deg));
+}
+
+/* Huella de perro (tinta azul) */
+.deco--huella::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%232A4BA0' opacity='.75'%3E%3Cpath d='M32 34c-8 0-15 8-15 14 0 5 4 7 8 6 3-1 5-2 7-2s4 1 7 2c4 1 8-1 8-6 0-6-7-14-15-14z'/%3E%3Cellipse cx='16' cy='28' rx='5' ry='7' transform='rotate(-20 16 28)'/%3E%3Cellipse cx='26' cy='16' rx='5' ry='7.5' transform='rotate(-6 26 16)'/%3E%3Cellipse cx='38' cy='16' rx='5' ry='7.5' transform='rotate(6 38 16)'/%3E%3Cellipse cx='48' cy='28' rx='5' ry='7' transform='rotate(20 48 28)'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Pelota de tenis (amarilla con la costura en tinta) */
+.deco--pelota::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='24' fill='%23E8D44D'/%3E%3Cpath d='M12 18c9 6 9 22 0 28M52 18c-9 6-9 22 0 28' fill='none' stroke='%232A4BA0' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%232A4BA0' stroke-width='2.5'/%3E%3C/svg%3E");
+}
+
+/* Chispita (estrella de cuatro puntas) — terracota por defecto */
+.deco--chispa::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4c2 16 6 22 26 28-20 6-24 12-26 28-2-16-6-22-26-28 20-6 24-12 26-28z' fill='%23D2602E'/%3E%3C/svg%3E");
+  transform: scale(0.75) rotate(var(--giro, 0deg));
+}
+
+.deco--chispa.deco--rosa::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4c2 16 6 22 26 28-20 6-24 12-26 28-2-16-6-22-26-28 20-6 24-12 26-28z' fill='%23F2C4CF'/%3E%3C/svg%3E");
+}
+
+.deco--chispa.deco--amarilla::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4c2 16 6 22 26 28-20 6-24 12-26 28-2-16-6-22-26-28 20-6 24-12 26-28z' fill='%23E8D44D'/%3E%3C/svg%3E");
+}
+
+/* -----------------------------------------------------------------
+   8. ORDENADOR: contenido centrado y decoración más grande a los lados
+   ----------------------------------------------------------------- */
+@media (min-width: 768px) {
+  body {
+    font-size: 1.35rem;
+  }
+
+  .seccion {
+    padding: 6rem 2rem;
+  }
+
+  .deco {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+
+  .ilustracion {
+    width: 22rem;
+  }
+
+  .seccion--portada .ilustracion {
+    width: 14rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .deco {
+    width: 4.4rem;
+    height: 4.4rem;
+  }
+}
+
+/* -----------------------------------------------------------------
+   9. MOVIMIENTO REDUCIDO: si el sistema lo pide, nada se mueve
+   ----------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
