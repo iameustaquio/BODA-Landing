@@ -36,14 +36,6 @@
 }
 
 @font-face {
-  font-family: 'Caveat';
-  src: url("../fonts/caveat.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: 'Homemade Apple';
   src: url("../fonts/homemade-apple.woff2") format("woff2");
   font-weight: 400;
@@ -64,8 +56,8 @@
   --vino: #5E1A1F;           /* fondo de la sección invertida (preboda) */
 
   /* Tipografías, cada una con un papel fijo */
-  --f-mano: 'Homemade Apple', cursive;                      /* solo palabras de los títulos */
-  --f-bimbo: 'Caveat', 'Homemade Apple', cursive;           /* todo lo que dice Bimbo */
+  --f-mano: 'Homemade Apple', cursive;                      /* palabras de los títulos */
+  --f-bimbo: 'Homemade Apple', cursive;                     /* todo lo que dice Bimbo */
   --f-caps: 'Archivo', 'Helvetica Neue', Arial, sans-serif; /* MAYÚSCULAS */
   --f-texto: 'EB Garamond', Georgia, serif;                 /* texto corrido */
 
@@ -319,11 +311,12 @@ strong {
    (en la preboda, crema, porque hereda el color de la sección). */
 .bimbo {
   margin: 1.75rem 0 0;
-  max-width: 24rem;
+  max-width: 31ch;          /* unos 30-32 caracteres por línea */
   font-family: var(--f-bimbo);
-  font-weight: 500;
-  font-size: 1.4375rem;     /* 23 px en móvil */
-  line-height: 1.4;
+  font-weight: 400;
+  font-size: 1.15rem;       /* unos 18-19 px en móvil */
+  line-height: 1.9;
+  letter-spacing: 0.01em;
 }
 
 /* Un bloque de Bimbo con varias frases: un pequeño espacio entre ellas */
@@ -335,8 +328,18 @@ strong {
   margin-top: 0.6rem;
 }
 
+/* Palabras destacadas de Bimbo (p. ej. «beso de tres"): Homemade Apple no
+   tiene negrita, así que se destacan con un subrayado a mano fino */
 .bimbo strong {
-  font-weight: 700;
+  font-weight: 400;
+  padding-bottom: 0.15em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.6c22-1.6 41 .9 63.4-.4 23-1.4 41.6-1.9 66.1.3 22.3 2 44.7-.9 67.5-1.2' fill='none' stroke='%23A8231C' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left 0 bottom 0.5em / 100% 0.35em;
+  -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
+}
+
+.seccion--invertida .bimbo strong {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.6c22-1.6 41 .9 63.4-.4 23-1.4 41.6-1.9 66.1.3 22.3 2 44.7-.9 67.5-1.2' fill='none' stroke='%23F6F2EA' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 /* Frase de Bimbo dentro de una línea de texto (p. ej. en El Plan) */
@@ -344,11 +347,12 @@ strong {
   display: inline;
   margin: 0;
   max-width: none;
-  line-height: 1;
+  font-size: 0.85em;
+  line-height: 1.6;
 }
 
 .firma {
-  margin-top: 1rem;
+  margin-top: 1.5rem;
 }
 
 .nota {
@@ -757,7 +761,7 @@ button.boton {
   }
 
   .bimbo {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
   }
 
   .mano--grande {

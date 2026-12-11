@@ -10,7 +10,7 @@ css/estilos.css     → colores, tipografías y diseño
 js/main.js          → invitados personalizados, ilustraciones y animaciones sobrias
 data/invitados.js   → lista de invitados (código, nombre, preboda, idioma)
 js/vendor/          → GSAP + ScrollTrigger (animaciones), copiados aquí
-fonts/              → tipografías (Archivo, EB Garamond, Homemade Apple, Caveat)
+fonts/              → tipografías (Archivo, EB Garamond, Homemade Apple)
 img/bimbo/          → ilustraciones de Bimbo (01-portada.png … 12-cierre.png)
 img/deco/           → textura de papel (papel.webp y papel-vino.webp)
 img/icono/          → icono «N y E» (pestaña y pantalla de inicio)
@@ -26,7 +26,7 @@ img/og-preview.jpg  → imagen de la vista previa al compartir por WhatsApp
 
 ## Reglas para futuros cambios
 
-- **Textos de Bimbo:** todo lo que dice Bimbo en primera persona («yo», «me», «mi humana»…) va con la clase `.bimbo` (letra Caveat). Los datos prácticos e informativos van en texto normal (EB Garamond).
+- **Textos de Bimbo:** todo lo que dice Bimbo en primera persona («yo», «me», «mi humana»…) va con la clase `.bimbo` (letra Homemade Apple). Los datos prácticos e informativos van en texto normal (EB Garamond).
 - **Versión:** al cambiar el CSS o el JS, sube el número `?v=` de `index.html` (en los tres archivos a la vez) para que los móviles no usen la copia vieja guardada en caché.
 
 ## Ilustraciones
