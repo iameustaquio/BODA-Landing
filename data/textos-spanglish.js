@@ -95,6 +95,34 @@ window.TEXTOS_SPANGLISH = {
   'aviso.chrome': "If it doesn't work, open the invitation in Chrome (⋮ → Open in Chrome)",
   'cal.apple': 'Apple Calendar',
 
+  // SOBRE DE ENTRADA
+  'sobre.para': 'To:',
+  'sobre.ayuda': 'Tap the seal to open',
+  'sobre.saltar': 'Skip',
+
+  // MODO «HOY ES EL DÍA»
+  'portada.casados': 'se han casado',
+  'portada.sub.casados': '(they got married!)',
+  'hoy.titulo': 'Today',
+  'hoy.viernes.cuando': 'Tonight, 21:00',
+  'hoy.viernes.que': 'Pre-wedding dinner at El Picón',
+  'hoy.viernes.bimbo': 'Today toca calentar motores. Warm-up night!',
+  'hoy.sabado.mano': 'Today is',
+  'hoy.sabado.caps': 'the day',
+  'hoy.sabado.bimbo': "Today is the day. I'm staying home, pero contádmelo todo.",
+  'hoy.ahora': 'Now',
+  'hoy.siguiente': 'Next',
+  'hoy.s1.ahora': 'Getting ready',
+  'hoy.s1.siguiente': '13:00 · «Sí, quiero» at the Town Hall',
+  'hoy.s2.ahora': '«Sí, quiero» at the Town Hall',
+  'hoy.s2.siguiente': '14:30 · El Sigar',
+  'hoy.s3.ahora': 'Party on the terrace at El Sigar',
+  'hoy.s3.siguiente': '20:30 · Recena',
+  'hoy.s4.ahora': 'Recena… and whatever happens',
+  'gracias.titulo': 'Thank you!',
+  'gracias.texto': 'Thank you for coming, for dancing and for staying until the end.',
+  'gracias.bimbo': "Done. They got married. And I didn't get in. At least upload the photos, que quiero verlas.",
+
   // EVENTOS DEL CALENDARIO
   'evento.preboda.titulo': 'Pre-wedding dinner · Natalia & Eustaquio',
   'evento.preboda.descripcion': 'Pre-wedding dinner at El Picón.',

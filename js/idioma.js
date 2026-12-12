@@ -30,7 +30,7 @@
       if (lista[n].codigo.toUpperCase() === codigo) return lista[n];
     }
     return window.INVITADO_GENERAL ||
-      { codigo: '', saludo: '¡Hola, amigos!', preboda: false, idioma: 'es' };
+      { codigo: '', saludo: '¡Hola, amigos!', para: 'amigos', preboda: false, idioma: 'es' };
   }
 
   var version = buscarVersion();
@@ -45,6 +45,58 @@
     html.classList.add('traduciendo');
     setTimeout(function () { html.classList.remove('traduciendo'); }, 3000);
   }
+
+  /* ---------------------------------------------------------------
+     FECHA "DE AHORA" (para el modo «hoy es el día»)
+     Normalmente es la hora real. Para probar, ?fecha=2027-05-22T15:00
+     hace que la web se comporte como si fuera ese momento en España
+     (el reloj sigue avanzando desde ahí).
+     --------------------------------------------------------------- */
+  // Desfase de Europe/Madrid respecto a UTC (en ms) en un instante dado
+  function desfaseMadrid(ms) {
+    try {
+      var p = {};
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Madrid', hourCycle: 'h23',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }).formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+      var comoUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+      return comoUTC - Math.floor(ms / 1000) * 1000;
+    } catch (e) {
+      return 2 * 3600 * 1000; // mayo: UTC+2
+    }
+  }
+
+  var parametros = new URLSearchParams(window.location.search);
+  var desfasePrueba = 0;
+  var fecha = parametros.get('fecha');
+  var m = fecha && fecha.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+  if (m) {
+    var comoUTC = Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 12), +(m[5] || 0));
+    var instante = comoUTC - desfaseMadrid(comoUTC);
+    desfasePrueba = instante - Date.now();
+  }
+
+  // Momento actual (o el de prueba), en milisegundos
+  window.ahora = function () { return Date.now() + desfasePrueba; };
+
+  // Fecha y hora en España de un momento: { dia: '2027-05-22', minutos: 900 }
+  window.enMadrid = function (ms) {
+    var d = new Date(ms + desfaseMadrid(ms));
+    var dos = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return {
+      dia: d.getUTCFullYear() + '-' + dos(d.getUTCMonth() + 1) + '-' + dos(d.getUTCDate()),
+      minutos: d.getUTCHours() * 60 + d.getUTCMinutes()
+    };
+  };
+
+  /* ---------------------------------------------------------------
+     SOBRE DE ENTRADA
+     Se ve al abrir, salvo con ?sobre=no (p. ej. el QR de las mesas).
+     --------------------------------------------------------------- */
+  window.SOBRE_CERRADO = parametros.get('sobre') !== 'no';
+  html.classList.add(window.SOBRE_CERRADO ? 'sobre-cerrado' : 'sin-sobre');
 
   // Texto de una clave en el idioma actual (o el texto español por defecto)
   window.T = function (clave, porDefecto) {

@@ -529,11 +529,19 @@
     irA = window.gsap.quickTo(estado, 'largo', { duration: 0.5, ease: 'power2.out', onUpdate: pintar });
     estado.largo = 0;
     pintar();
-    irA(objetivo());
 
-    // Un simple aviso de scroll (pasivo): siempre llega hasta el final
-    // aunque la página crezca al cargar las ilustraciones
-    window.addEventListener('scroll', alHacerScroll, { passive: true });
+    function empezar() {
+      irA(objetivo());
+      // Un simple aviso de scroll (pasivo): siempre llega hasta el final
+      // aunque la página crezca al cargar las ilustraciones
+      window.addEventListener('scroll', alHacerScroll, { passive: true });
+    }
+    // Con el sobre cerrado, la correa espera a que se abra para asomar
+    if (window.SOBRE_CERRADO) {
+      document.addEventListener('sobre:abierto', empezar, { once: true });
+    } else {
+      empezar();
+    }
   }
 
   // Recalcular si cambia el tamaño de la pantalla, cargan las letras o

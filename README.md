@@ -19,6 +19,9 @@ img/deco/           → textura de papel (papel.webp y papel-vino.webp)
 img/icono/          → icono «N y E» (pestaña y pantalla de inicio)
 img/og-preview.jpg  → imagen de la vista previa al compartir por WhatsApp
 vip/, inglesitos/   → direcciones bonitas que redirigen a cada versión
+fotos/              → dirección del QR de las mesas (sin sobre, directa a las fotos)
+js/sobre.js         → el sobre de entrada (lacre, solapa, tarjeta)
+js/dia.js           → modo «hoy es el día» según la fecha en España
 ```
 
 ## Cómo verla en tu ordenador
@@ -60,3 +63,9 @@ en lugar de los recuadros provisionales:
 | General (sin preboda) | https://iameustaquio.github.io/BODA-Landing/ | no | es |
 
 Las carpetas `vip/` e `inglesitos/` solo contienen una página que redirige al instante a la invitación con su código (y tiene la misma vista previa para WhatsApp).
+
+## Probar fechas y el sobre
+
+- `?fecha=2027-05-22T15:00` hace que la web se comporte como si fuera ese momento (hora de España). Se combina con el código: `?i=K7M2QX&fecha=2027-05-21T20:00`.
+- `?sobre=no` abre la invitación sin el sobre (lo usa `/fotos`).
+- Si dejas `img/deco/lacre.png`, se usa como lacre en lugar del dibujado.

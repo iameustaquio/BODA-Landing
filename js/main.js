@@ -68,7 +68,7 @@
       imagen.loading = 'lazy';
     }
     imagen.onload = function () {
-      imagen.className = '';
+      imagen.classList.remove('cargando');
       if (hueco.parentNode) figura.removeChild(hueco);
       // La altura de la sección cambia: recalculamos la correa
       if (window.recalcularCorrea) window.recalcularCorrea();
@@ -82,6 +82,29 @@
     figura.appendChild(imagen);
     imagen.src = archivo;
   });
+
+  /* ---------------------------------------------------------------
+     2b. ILUSTRACIONES "VIVAS"
+     Temblor de dibujo animado a mano ("line boil"): cada ~120 ms la
+     ilustración salta a una de 3 posiciones casi iguales (ver
+     .ilustracion img.viva en el CSS). Solo mientras se ve en pantalla
+     y nunca con "reducir movimiento".
+     --------------------------------------------------------------- */
+  var sinMovimiento = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!sinMovimiento && 'IntersectionObserver' in window) {
+    var observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        var img = e.target.querySelector('img');
+        if (img) img.classList.toggle('viva', e.isIntersecting);
+      });
+    });
+    figuras.forEach(function (figura, n) {
+      // Cada una con su propio ritmo, para que no tiemblen a la vez
+      figura.style.setProperty('--temblor-desfase', (-(n * 0.37) % 0.36).toFixed(2) + 's');
+      observador.observe(figura);
+    });
+  }
 
   /* ---------------------------------------------------------------
      3. APARICIÓN DE CADA SECCIÓN (sobria)
@@ -132,7 +155,9 @@
   // Una animación en pausa por sección; se lanza una sola vez
   var animaciones = new Map();
 
-  document.querySelectorAll('.seccion').forEach(function (seccion) {
+  // (las secciones ocultas, p. ej. la preboda o los bloques de "hoy",
+  //  se preparan cuando se muestran: GSAP no puede medir lo oculto)
+  function preparar(seccion) {
     var tl = gsap.timeline({ paused: true });
     var titulo = seccion.querySelector('.titulo');
     var textos = seccion.querySelectorAll('.anima');
@@ -160,12 +185,27 @@
         .to(carita, { rotation: -8, duration: 0.4, ease: 'back.out(2.5)' });
     });
     animaciones.set(seccion, tl);
+  }
+
+  document.querySelectorAll('.seccion').forEach(function (seccion) {
+    if (!seccion.hidden) preparar(seccion);
   });
 
+  // Con el sobre cerrado, las secciones esperan a que se abra
+  var enEspera = [];
   window.revelarSeccion = function (seccion) {
+    if (window.SOBRE_CERRADO) {
+      if (enEspera.indexOf(seccion) < 0) enEspera.push(seccion);
+      return;
+    }
+    if (!animaciones.has(seccion) && !seccion.hidden) preparar(seccion);
     var tl = animaciones.get(seccion);
     if (tl && !tl.isActive() && tl.progress() === 0) tl.play();
   };
+  document.addEventListener('sobre:abierto', function () {
+    enEspera.forEach(window.revelarSeccion);
+    enEspera = [];
+  });
 })();
 
 /* ---------------------------------------------------------------
@@ -188,7 +228,7 @@
   }
 
   function actualizar() {
-    var falta = BODA.getTime() - Date.now();
+    var falta = BODA.getTime() - window.ahora();
 
     if (falta <= 0) {
       // Ya se han casado
@@ -515,5 +555,18 @@ function mostrarAvisoWhatsApp(aviso) {
     enlace.addEventListener('click', function (evento) {
       evento.preventDefault();
     });
+  });
+})();
+
+/* ---------------------------------------------------------------
+   8. ENLACES A UNA SECCIÓN (p. ej. el QR de las mesas: /fotos →
+   ?sobre=no#fotos). Al terminar de cargar, se vuelve a colocar en
+   la sección por si la portada ha cambiado de altura.
+   --------------------------------------------------------------- */
+(function () {
+  if (window.location.hash.length < 2) return;
+  window.addEventListener('load', function () {
+    var destino = document.getElementById(window.location.hash.slice(1));
+    if (destino && !destino.hidden) destino.scrollIntoView();
   });
 })();
