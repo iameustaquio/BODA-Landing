@@ -3,8 +3,8 @@
    -----------------------------------------------------------------
    Ya no hay un enlace por invitado: hay 3 versiones.
 
-   1) Amigos con preboda   → https://.../?i=TP7J44
-   2) Luis y Ade (spanglish, con preboda) → https://.../?i=ZHFNZJ
+   1) Amigos con preboda   → https://.../?i=K7M2QX
+   2) Luis y Ade (spanglish, con preboda) → https://.../?i=W8HN3J
    3) Enlace general, SIN preboda → https://.../  (sin código, o con
       cualquier código que no esté en esta lista)
 
@@ -17,8 +17,8 @@
    ================================================================= */
 
 window.INVITADOS = [
-  { codigo: "TP7J44", saludo: "¡Hola, amigos!",       preboda: true, idioma: "es" },
-  { codigo: "ZHFNZJ", saludo: "Hello, Luis & Ade!",   preboda: true, idioma: "spanglish" }
+  { codigo: "K7M2QX", saludo: "¡Hola, amigos!",       preboda: true, idioma: "es" },
+  { codigo: "W8HN3J", saludo: "Hello, Luis & Ade!",   preboda: true, idioma: "spanglish" }
 ];
 
 // Versión por defecto (enlace sin código o con un código que no existe)

@@ -18,6 +18,7 @@ img/bimbo/          → ilustraciones de Bimbo (01-portada.png … 12-cierre.png
 img/deco/           → textura de papel (papel.webp y papel-vino.webp)
 img/icono/          → icono «N y E» (pestaña y pantalla de inicio)
 img/og-preview.jpg  → imagen de la vista previa al compartir por WhatsApp
+vip/, inglesitos/   → direcciones bonitas que redirigen a cada versión
 ```
 
 ## Cómo verla en tu ordenador
@@ -25,7 +26,7 @@ img/og-preview.jpg  → imagen de la vista previa al compartir por WhatsApp
 1. Descarga el proyecto (botón verde **Code → Download ZIP** en GitHub) y descomprímelo.
 2. Haz doble clic en `index.html`. Se abrirá en tu navegador.
 3. Para probar una versión, añade `?i=CODIGO` al final de la dirección, por ejemplo
-   `.../index.html?i=TP7J44`.
+   `.../index.html?i=K7M2QX`.
 
 ## Reglas para futuros cambios
 
@@ -54,6 +55,8 @@ en lugar de los recuadros provisionales:
 
 | Versión | Enlace | Preboda | Idioma |
 |---|---|---|---|
-| Amigos con preboda | https://iameustaquio.github.io/BODA-Landing/?i=TP7J44 | sí | es |
-| Luis y Ade | https://iameustaquio.github.io/BODA-Landing/?i=ZHFNZJ | sí | spanglish |
+| Amigos con preboda | https://iameustaquio.github.io/BODA-Landing/vip (= `?i=K7M2QX`) | sí | es |
+| Luis y Ade | https://iameustaquio.github.io/BODA-Landing/inglesitos (= `?i=W8HN3J`) | sí | spanglish |
 | General (sin preboda) | https://iameustaquio.github.io/BODA-Landing/ | no | es |
+
+Las carpetas `vip/` e `inglesitos/` solo contienen una página que redirige al instante a la invitación con su código (y tiene la misma vista previa para WhatsApp).
