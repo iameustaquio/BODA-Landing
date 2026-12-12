@@ -41,9 +41,14 @@
   <link rel="preload" href="fonts/homemade-apple.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/deco/papel.webp" as="image" type="image/webp">
 
-  <!-- ?v=12: número de versión. Súbelo cada vez que cambies el CSS o el JS
+  <!-- ?v=13: número de versión. Súbelo cada vez que cambies el CSS o el JS
        para que los móviles no usen la copia vieja guardada en caché -->
-  <link rel="stylesheet" href="css/estilos.css?v=12">
+  <link rel="stylesheet" href="css/estilos.css?v=13">
+
+  <!-- Versión del invitado (?i=CODIGO) e idioma: se decide aquí, antes de
+       pintar nada, para que la versión spanglish no parpadee en español -->
+  <script src="data/invitados.js?v=13"></script>
+  <script src="js/idioma.js?v=13"></script>
 </head>
 <body>
 
@@ -55,7 +60,7 @@
          ============================================================ -->
     <section id="portada" class="seccion seccion--centro">
       <div class="contenido">
-        <p class="etiqueta anima" id="saludo">¡Hola!</p>
+        <p class="etiqueta anima" id="saludo">¡Hola, amigos!</p>
 
         <h1 class="titulo titulo--portada">
           <span class="caps">Natalia</span>
@@ -63,6 +68,7 @@
           <span class="caps">Eustaquio</span>
         </h1>
         <p class="mano mano--grande anima">se casan</p>
+        <p class="etiqueta subtitulo anima" data-t="portada.sub" hidden></p>
 
         <p class="fecha anima">
           <span class="caps">22 · 05 · 2027</span>
@@ -71,7 +77,7 @@
 
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/01-portada.png"></figure>
 
-        <p class="bimbo anima">Hola, soy Bimbo. Mis humanos se casan y me han dejado a mí el marrón de contároslo. Desliza, que te lo enseño todo.</p>
+        <p class="bimbo anima" data-t="portada.bimbo">Hola, soy Bimbo. Mis humanos se casan y me han dejado a mí el marrón de contároslo. Desliza, que te lo enseño todo.</p>
 
         <p class="desliza anima" aria-hidden="true">
           <svg viewBox="0 0 24 40" width="16" height="28"><path d="M12.3 2c-.4 9 .5 19-.2 33M5 28.5c2.6 2.4 4.6 4.7 7.1 7.4 2.2-2.9 4.3-5 6.9-7.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -85,11 +91,12 @@
     <section id="historia" class="seccion seccion--izq">
       <div class="contenido">
         <h2 class="titulo"><span class="mano">Un</span> <span class="caps">Beso</span> <span class="mano">de tres</span></h2>
+        <p class="etiqueta subtitulo anima" data-t="historia.sub" hidden></p>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/02-beso-de-tres.png"></figure>
         <div class="bimbo anima">
-          <p>Natalia es mi humana. Eustaquio es el que llegó después y se quedó.</p>
-          <p>Cada vez que intentan darse un beso, yo me meto en medio. En casa lo llaman <strong>«beso de tres»</strong>. Yo lo llamo «hacer mi trabajo».</p>
-          <p>Ahora resulta que se casan. Pues nada… habrá que ir.</p>
+          <p data-t="historia.bimbo1">Natalia es mi humana. Eustaquio es el que llegó después y se quedó.</p>
+          <p data-t="historia.bimbo2">Cada vez que intentan darse un beso, yo me meto en medio. En casa lo llaman <strong>«beso de tres»</strong>. Yo lo llamo «hacer mi trabajo».</p>
+          <p data-t="historia.bimbo3">Ahora resulta que se casan. Pues nada… habrá que ir.</p>
         </div>
       </div>
     </section>
@@ -100,14 +107,15 @@
     <section id="cuenta-atras" class="seccion seccion--centro">
       <div class="contenido">
         <h2 class="titulo"><span class="caps">Quedan</span><span class="mano mano--detras">…</span></h2>
+        <p class="etiqueta subtitulo anima" data-t="cuenta.sub" hidden></p>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/03-cuenta-atras.png"></figure>
         <p class="cuenta anima" id="cuenta">
-          <span class="cuenta__bloque"><span class="caps" id="cuenta-dias">--</span><span class="etiqueta">días</span></span>
-          <span class="cuenta__bloque"><span class="caps" id="cuenta-horas">--</span><span class="etiqueta">horas</span></span>
-          <span class="cuenta__bloque"><span class="caps" id="cuenta-minutos">--</span><span class="etiqueta">minutos</span></span>
-          <span class="cuenta__bloque"><span class="caps" id="cuenta-segundos">--</span><span class="etiqueta">segundos</span></span>
+          <span class="cuenta__bloque"><span class="caps" id="cuenta-dias">--</span><span class="etiqueta" data-t="cuenta.dias">días</span></span>
+          <span class="cuenta__bloque"><span class="caps" id="cuenta-horas">--</span><span class="etiqueta" data-t="cuenta.horas">horas</span></span>
+          <span class="cuenta__bloque"><span class="caps" id="cuenta-minutos">--</span><span class="etiqueta" data-t="cuenta.minutos">minutos</span></span>
+          <span class="cuenta__bloque"><span class="caps" id="cuenta-segundos">--</span><span class="etiqueta" data-t="cuenta.segundos">segundos</span></span>
         </p>
-        <p class="bimbo anima" id="cuenta-bimbo">Yo mientras tanto me echo al sol.</p>
+        <p class="bimbo anima" id="cuenta-bimbo" data-t="cuenta.bimbo">Yo mientras tanto me echo al sol.</p>
       </div>
     </section>
 
@@ -117,10 +125,11 @@
     <section id="preboda" class="seccion seccion--izq seccion--invertida" hidden>
       <div class="contenido">
         <h2 class="titulo"><span class="mano">La</span> <span class="caps">Preboda</span></h2>
+        <p class="etiqueta subtitulo anima" data-t="preboda.sub" hidden></p>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/04-preboda.png"></figure>
         <div class="datos anima">
           <div class="datos__col">
-            <span class="etiqueta">Viernes 21 de mayo</span>
+            <span class="etiqueta" data-t="preboda.fecha">Viernes 21 de mayo</span>
             <span class="caps">21:00</span>
           </div>
           <div class="datos__col">
@@ -128,19 +137,19 @@
             <span class="datos__dir">Paseo Condes de Barcelona, 19 · Badajoz</span>
           </div>
         </div>
-        <p class="texto anima">Como muchos llegáis el viernes y ya sabemos cómo acaba eso (todos juntos en algún sitio), mejor lo organizamos nosotros. Una cena tranquila para ir calentando motores.</p>
-        <p class="bimbo anima">Tranquila "a su manera". Guardad energía para el sábado.</p>
+        <p class="texto anima" data-t="preboda.texto">Como muchos llegáis el viernes y ya sabemos cómo acaba eso (todos juntos en algún sitio), mejor lo organizamos nosotros. Una cena tranquila para ir calentando motores.</p>
+        <p class="bimbo anima" data-t="preboda.bimbo">Tranquila "a su manera". Guardad energía para el sábado.</p>
         <p class="botones anima">
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=Restaurante+El+Pic%C3%B3n+Paseo+Condes+de+Barcelona+19+Badajoz" class="boton" target="_blank" rel="noopener">Cómo llegar</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Restaurante+El+Pic%C3%B3n+Paseo+Condes+de+Barcelona+19+Badajoz" class="boton" target="_blank" rel="noopener" data-t="boton.llegar">Cómo llegar</a>
           <span class="calendario" data-evento="preboda">
-            <button type="button" class="boton calendario__boton" aria-expanded="false">Añadir al calendario</button>
+            <button type="button" class="boton calendario__boton" aria-expanded="false" data-t="boton.calendario">Añadir al calendario</button>
             <span class="calendario__menu" hidden>
               <button type="button" class="calendario__opcion" data-tipo="ics">Apple / Outlook</button>
               <a class="calendario__opcion" data-tipo="google" href="#" target="_blank" rel="noopener">Google Calendar</a>
             </span>
           </span>
         </p>
-        <p class="aviso" data-aviso-whatsapp hidden>Si no funciona, abre la invitación en Chrome (⋮ → Abrir en Chrome)</p>
+        <p class="aviso" data-aviso-whatsapp data-t="aviso.chrome" hidden>Si no funciona, abre la invitación en Chrome (⋮ → Abrir en Chrome)</p>
       </div>
     </section>
 
@@ -150,32 +159,33 @@
     <section id="ceremonia" class="seccion seccion--centro">
       <div class="contenido">
         <h2 class="titulo"><span class="mano">El</span> <span class="caps">«Sí, quiero»</span></h2>
+        <p class="etiqueta subtitulo anima" data-t="ceremonia.sub" hidden></p>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/05-ayuntamiento.png"></figure>
         <div class="datos anima">
           <div class="datos__col">
-            <span class="etiqueta">Sábado 22 de mayo</span>
+            <span class="etiqueta" data-t="ceremonia.fecha">Sábado 22 de mayo</span>
             <span class="caps">13:00</span>
           </div>
           <div class="datos__col">
             <span class="caps">Ayuntamiento de Badajoz</span>
-            <span class="datos__dir">Plaza de España, 1</span>
+            <span class="datos__dir" data-t="ceremonia.dir">Plaza de España, 1</span>
           </div>
         </div>
         <div class="bimbo anima">
-          <p>Aquí se dan el «sí, quiero». A mí no me dejan entrar… de momento. Estoy negociando.</p>
-          <p>Llegad unos minutos antes. Los novios pueden llegar tarde; vosotros no.</p>
+          <p data-t="ceremonia.bimbo1">Aquí se dan el «sí, quiero». A mí no me dejan entrar… de momento. Estoy negociando.</p>
+          <p data-t="ceremonia.bimbo2">Llegad unos minutos antes. Los novios pueden llegar tarde; vosotros no.</p>
         </div>
         <p class="botones anima">
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=Ayuntamiento+de+Badajoz+Plaza+de+Espa%C3%B1a+1" class="boton" target="_blank" rel="noopener">Cómo llegar</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Ayuntamiento+de+Badajoz+Plaza+de+Espa%C3%B1a+1" class="boton" target="_blank" rel="noopener" data-t="boton.llegar">Cómo llegar</a>
           <span class="calendario" data-evento="boda">
-            <button type="button" class="boton calendario__boton" aria-expanded="false">Añadir al calendario</button>
+            <button type="button" class="boton calendario__boton" aria-expanded="false" data-t="boton.calendario">Añadir al calendario</button>
             <span class="calendario__menu" hidden>
               <button type="button" class="calendario__opcion" data-tipo="ics">Apple / Outlook</button>
               <a class="calendario__opcion" data-tipo="google" href="#" target="_blank" rel="noopener">Google Calendar</a>
             </span>
           </span>
         </p>
-        <p class="aviso" data-aviso-whatsapp hidden>Si no funciona, abre la invitación en Chrome (⋮ → Abrir en Chrome)</p>
+        <p class="aviso" data-aviso-whatsapp data-t="aviso.chrome" hidden>Si no funciona, abre la invitación en Chrome (⋮ → Abrir en Chrome)</p>
       </div>
     </section>
 
@@ -185,9 +195,10 @@
     <section id="traslado" class="seccion seccion--izq">
       <div class="contenido">
         <h2 class="titulo"><span class="mano">Y de ahí… a</span> <span class="caps">Comer</span></h2>
+        <p class="etiqueta subtitulo anima" data-t="traslado.sub" hidden></p>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/06-taxi.png"></figure>
-        <p class="texto anima">Del Ayuntamiento a El Sigar, en coche o en taxi, como os venga mejor.</p>
-        <p class="bimbo anima">Yo iría con la cabeza por la ventanilla, pero allá vosotros.</p>
+        <p class="texto anima" data-t="traslado.texto">Del Ayuntamiento a El Sigar, en coche o en taxi, como os venga mejor.</p>
+        <p class="bimbo anima" data-t="traslado.bimbo">Yo iría con la cabeza por la ventanilla, pero allá vosotros.</p>
       </div>
     </section>
 
@@ -200,7 +211,7 @@
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/07-sigar.png"></figure>
         <div class="datos anima">
           <div class="datos__col">
-            <span class="etiqueta">A partir de las</span>
+            <span class="etiqueta" data-t="celebracion.desde">A partir de las</span>
             <span class="caps">14:30</span>
           </div>
           <div class="datos__col">
@@ -208,10 +219,10 @@
             <span class="datos__dir">Av. Luis Movilla, 12 · Badajoz</span>
           </div>
         </div>
-        <p class="texto anima">Nos han dejado la terraza de arriba solo para nosotros. Primero picoteo de pie (hay sillas para los que se cansen, no os hagáis los fuertes), luego comida sentados y, cuando ya nadie pueda más… <strong>recena</strong>.</p>
-        <p class="bimbo anima">Hora de fin: no se sabe. Yo no tengo prisa.</p>
+        <p class="texto anima" data-t="celebracion.texto">Nos han dejado la terraza de arriba solo para nosotros. Primero picoteo de pie (hay sillas para los que se cansen, no os hagáis los fuertes), luego comida sentados y, cuando ya nadie pueda más… <strong>recena</strong>.</p>
+        <p class="bimbo anima" data-t="celebracion.bimbo">Hora de fin: no se sabe. Yo no tengo prisa.</p>
         <p class="botones anima">
-          <a href="https://www.google.com/maps/search/?api=1&amp;query=Restaurante+El+Sigar+Av.+Luis+Movilla+12+Badajoz" class="boton" target="_blank" rel="noopener">Cómo llegar</a>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Restaurante+El+Sigar+Av.+Luis+Movilla+12+Badajoz" class="boton" target="_blank" rel="noopener" data-t="boton.llegar">Cómo llegar</a>
         </p>
       </div>
     </section>
@@ -224,11 +235,11 @@
         <h2 class="titulo"><span class="mano">El</span> <span class="caps">Plan</span></h2>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/08-recena.png"></figure>
         <ol class="programa">
-          <li class="anima"><span class="caps">13:00</span><span class="programa__que">«Sí, quiero» en el Ayuntamiento</span></li>
-          <li class="anima"><span class="caps">14:30</span><span class="programa__que">Picoteo en la terraza de El Sigar</span></li>
-          <li class="anima"><span class="caps">Después</span><span class="programa__que">Comida</span></li>
-          <li class="anima"><span class="caps">20:30</span><span class="programa__que">Recena <span class="bimbo bimbo--en-linea">(la mejor parte, según yo)</span></span></li>
-          <li class="anima"><span class="caps">???</span><span class="programa__que">Hasta que el cuerpo aguante</span></li>
+          <li class="anima"><span class="caps">13:00</span><span class="programa__que" data-t="plan.1">«Sí, quiero» en el Ayuntamiento</span></li>
+          <li class="anima"><span class="caps">14:30</span><span class="programa__que" data-t="plan.2">Picoteo en la terraza de El Sigar</span></li>
+          <li class="anima"><span class="caps" data-t="plan.despues">Después</span><span class="programa__que" data-t="plan.3">Comida</span></li>
+          <li class="anima"><span class="caps">20:30</span><span class="programa__que" data-t="plan.4">Recena <span class="bimbo bimbo--en-linea">(la mejor parte, según yo)</span></span></li>
+          <li class="anima"><span class="caps">???</span><span class="programa__que" data-t="plan.5">Hasta que el cuerpo aguante</span></li>
         </ol>
       </div>
     </section>
@@ -239,9 +250,10 @@
     <section id="vestimenta" class="seccion seccion--centro">
       <div class="contenido">
         <h2 class="titulo"><span class="mano">¿Qué me</span> <span class="caps">Pongo?</span></h2>
+        <p class="etiqueta subtitulo anima" data-t="vestimenta.sub" hidden></p>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/09-abanico.png"></figure>
-        <p class="bimbo anima">No hay código de vestimenta, yo voy en pelotas y nadie se queja.</p>
-        <p class="texto anima">Eso sí: es mayo en Badajoz y la terraza es al aire libre. Habrá sombrillas, pero <strong>id con ropa fresquita</strong>. Las gafas de sol no están de más.</p>
+        <p class="bimbo anima" data-t="vestimenta.bimbo">No hay código de vestimenta, yo voy en pelotas y nadie se queja.</p>
+        <p class="texto anima" data-t="vestimenta.texto">Eso sí: es mayo en Badajoz y la terraza es al aire libre. Habrá sombrillas, pero <strong>id con ropa fresquita</strong>. Las gafas de sol no están de más.</p>
       </div>
     </section>
 
@@ -251,19 +263,22 @@
     <section id="alojamiento" class="seccion seccion--izq">
       <div class="contenido">
         <h2 class="titulo"><span class="mano">Si vienes de</span> <span class="caps">Fuera</span></h2>
+        <p class="etiqueta subtitulo anima" data-t="alojamiento.sub" hidden></p>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/10-hotel.png"></figure>
-        <p class="texto anima">Os recomendamos el <strong>Sercotel Gran Hotel Zurbarán</strong>, en el centro, junto al Parque de Castelar y a un paseo del Ayuntamiento.</p>
+        <p class="texto anima" data-t="alojamiento.texto">Os recomendamos el <strong>Sercotel Gran Hotel Zurbarán</strong>, en el centro, junto al Parque de Castelar y a un paseo del Ayuntamiento.</p>
         <p class="etiqueta anima">C/ Gómez de Solís, 1 · Badajoz</p>
         <div class="codigo anima">
-          <span class="etiqueta">Código de descuento</span>
+          <span class="etiqueta" data-t="codigo.etiqueta">Código de descuento</span>
           <!-- Al tocarlo se copia al portapapeles (ver js/main.js) -->
           <button type="button" class="codigo__valor" id="codigo-hotel">BODAEUSTAQUIOYNATALIA</button>
-          <span class="codigo__ayuda" id="codigo-ayuda" aria-live="polite">tócalo para copiarlo</span>
-          <span class="aviso" id="codigo-aviso" hidden>Si no funciona, abre la invitación en Chrome (⋮ → Abrir en Chrome)</span>
+          <span class="codigo__ayuda" id="codigo-ayuda" aria-live="polite" data-t="codigo.ayuda">tócalo para copiarlo</span>
+          <span class="aviso" id="codigo-aviso" data-t="aviso.chrome" hidden>Si no funciona, abre la invitación en Chrome (⋮ → Abrir en Chrome)</span>
         </div>
-        <p class="bimbo anima">Por cierto: en este hotel admiten perros. Así que ya veré en cuál de vuestras habitaciones me cuelo. Dejad la puerta entreabierta.</p>
+        <p class="bimbo anima" data-t="alojamiento.bimbo">Por cierto: en este hotel admiten perros. Así que ya veré en cuál de vuestras habitaciones me cuelo. Dejad la puerta entreabierta.</p>
+        <!-- Solo en la versión spanglish (vacío y oculto en español) -->
+        <p class="bimbo bimbo--seguido anima" data-t="alojamiento.bimbo2" hidden></p>
         <p class="botones anima">
-          <a href="https://www.sercotelhoteles.com/hotel-gran-hotel-zurbaran" class="boton" target="_blank" rel="noopener">Reservar</a>
+          <a href="https://www.sercotelhoteles.com/hotel-gran-hotel-zurbaran" class="boton" target="_blank" rel="noopener" data-t="boton.reservar">Reservar</a>
         </p>
       </div>
     </section>
@@ -274,13 +289,14 @@
     <section id="fotos" class="seccion seccion--centro">
       <div class="contenido">
         <h2 class="titulo"><span class="mano">Las</span> <span class="caps">Fotos,</span> <span class="mano">aquí</span></h2>
+        <p class="etiqueta subtitulo anima" data-t="fotos.sub" hidden></p>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/11-fotos.png"></figure>
-        <p class="texto anima">Haced todas las fotos y vídeos que queráis y subidlos aquí. Llegan en calidad original a una carpeta de los novios.</p>
-        <p class="bimbo anima">Por WhatsApp salen fatal, y yo soy guapísimo. No me hagáis eso.</p>
+        <p class="texto anima" data-t="fotos.texto">Haced todas las fotos y vídeos que queráis y subidlos aquí. Llegan en calidad original a una carpeta de los novios.</p>
+        <p class="bimbo anima" data-t="fotos.bimbo">Por WhatsApp salen fatal, y yo soy guapísimo. No me hagáis eso.</p>
         <p class="botones anima">
-          <a href="#" class="boton boton--grande" id="boton-fotos" data-accion="subir-fotos">Subir mis fotos</a>
+          <a href="#" class="boton boton--grande" id="boton-fotos" data-accion="subir-fotos" data-t="boton.fotos">Subir mis fotos</a>
         </p>
-        <p class="nota anima">También habrá un QR en las mesas.</p>
+        <p class="nota anima" data-t="fotos.nota">También habrá un QR en las mesas.</p>
       </div>
     </section>
 
@@ -290,17 +306,18 @@
     <section id="cierre" class="seccion seccion--centro">
       <div class="contenido">
         <h2 class="titulo"><span class="mano">¡Nos vemos el</span> <span class="caps">22!</span></h2>
+        <p class="etiqueta subtitulo anima" data-t="cierre.sub" hidden></p>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/12-cierre.png"></figure>
-        <p class="texto anima">Traed hambre y ganas de fiesta.</p>
-        <p class="bimbo anima">Y, si podéis, traeros una pelotita para mí (pero solo me dejan las de tenis, las otras me las <span class="sin-partir">cargo)&nbsp;<svg class="carita" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16.6 4.3C12.4 2.1 5.3 3.7 3.7 10.1 2.4 15.7 6.5 21.1 12.2 20.8c5.4-.3 9-4 8.6-9.1-.2-1.4-.5-2.5-1-3.4M8.5 9.3l.35 1.9M14.7 8.7l.1 2.1M7.1 14c1.4 3.5 6.6 4.5 9.7.1"/></svg></span></p>
-        <p class="bimbo firma anima"><span id="firmado">Firmado:</span><br>Bimbo (y Natalia y Eustaquio, que también vienen)</p>
+        <p class="texto anima" data-t="cierre.texto">Traed hambre y ganas de fiesta.</p>
+        <p class="bimbo anima"><span data-t="cierre.bimbo">Y, si podéis, traeros una pelotita para mí (pero solo me dejan las de tenis, las otras me las</span> <span class="sin-partir"><span data-t="cierre.bimbo-final">cargo)</span>&nbsp;<svg class="carita" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16.6 4.3C12.4 2.1 5.3 3.7 3.7 10.1 2.4 15.7 6.5 21.1 12.2 20.8c5.4-.3 9-4 8.6-9.1-.2-1.4-.5-2.5-1-3.4M8.5 9.3l.35 1.9M14.7 8.7l.1 2.1M7.1 14c1.4 3.5 6.6 4.5 9.7.1"/></svg></span></p>
+        <p class="bimbo firma anima"><span id="firmado">Firmado:</span><br><span data-t="cierre.firma">Bimbo (y Natalia y Eustaquio, que también vienen)</span></p>
       </div>
     </section>
 
   </main>
 
-  <!-- Datos de los invitados (se carga antes que la lógica) -->
-  <script src="data/invitados.js?v=12"></script>
+  <!-- Textos de la versión spanglish (se carga antes que la lógica) -->
+  <script src="data/textos-spanglish.js?v=13"></script>
 
   <!-- GSAP 3.12.7 + ScrollTrigger para las animaciones de scroll
        (copiados en js/vendor para no depender de otra web al abrir) -->
@@ -308,9 +325,9 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
 
   <!-- Lógica de la página -->
-  <script src="js/main.js?v=12"></script>
+  <script src="js/main.js?v=13"></script>
 
   <!-- La correa de Bimbo (se dibuja con el scroll) -->
-  <script src="js/correa.js?v=12"></script>
+  <script src="js/correa.js?v=13"></script>
 </body>
 </html>

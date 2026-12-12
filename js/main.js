@@ -13,40 +13,25 @@
   'use strict';
 
   /* ---------------------------------------------------------------
-     1. INVITADO PERSONALIZADO
-     Lee el código de la dirección (?i=CODIGO), lo busca en
-     data/invitados.js y adapta el saludo y la preboda.
+     1. VERSIÓN DEL INVITADO E IDIOMA
+     js/idioma.js ya ha leído el código (?i=CODIGO). Aquí se ponen
+     los textos en spanglish (si toca), el saludo y la preboda.
      --------------------------------------------------------------- */
-  function buscarInvitado() {
-    var parametros = new URLSearchParams(window.location.search);
-    var codigo = (parametros.get('i') || '').trim().toUpperCase();
-    if (!codigo || !Array.isArray(window.INVITADOS)) return null;
+  // La versión (y el idioma) ya se eligió en js/idioma.js, en el <head>
+  var invitado = window.INVITADO_ACTUAL ||
+    { saludo: '¡Hola, amigos!', preboda: false, idioma: 'es' };
 
-    for (var n = 0; n < window.INVITADOS.length; n++) {
-      if (window.INVITADOS[n].codigo.toUpperCase() === codigo) {
-        return window.INVITADOS[n];
-      }
-    }
-    return null; // código que no existe
-  }
-
-  var invitado = buscarInvitado();
-
-  // Guardamos el invitado e idioma por si los necesitamos más adelante
-  // (la versión spanglish se hará en otra fase).
-  window.INVITADO_ACTUAL = invitado;
-  document.documentElement.setAttribute('data-idioma', invitado ? invitado.idioma : 'es');
+  // Textos en spanglish (si toca), antes de que se vea nada
+  if (window.traducirPagina) window.traducirPagina();
 
   // Saludo de la portada
   var saludo = document.getElementById('saludo');
-  if (saludo) {
-    saludo.textContent = invitado ? '¡Hola, ' + invitado.nombre + '!' : '¡Hola!';
-  }
+  if (saludo && invitado.saludo) saludo.textContent = invitado.saludo;
 
   // Preboda: solo visible si al invitado le corresponde
   var preboda = document.getElementById('preboda');
   if (preboda) {
-    preboda.hidden = !(invitado && invitado.preboda === true);
+    preboda.hidden = invitado.preboda !== true;
   }
 
   /* ---------------------------------------------------------------
@@ -208,7 +193,7 @@
     if (falta <= 0) {
       // Ya se han casado
       cuenta.className = 'bimbo';
-      cuenta.textContent = 'Ya está. Se han casado. Y yo sin entrar.';
+      cuenta.textContent = window.T('cuenta.fin', 'Ya está. Se han casado. Y yo sin entrar.');
       var frase = document.getElementById('cuenta-bimbo');
       if (frase) frase.hidden = true;
       return;
@@ -282,6 +267,12 @@ function mostrarAvisoWhatsApp(aviso) {
     }
   };
 
+  // Títulos y descripciones en el idioma del invitado
+  Object.keys(EVENTOS).forEach(function (clave) {
+    EVENTOS[clave].titulo = window.T('evento.' + clave + '.titulo', EVENTOS[clave].titulo);
+    EVENTOS[clave].descripcion = window.T('evento.' + clave + '.descripcion', EVENTOS[clave].descripcion);
+  });
+
   // Zona horaria de Madrid (horario de verano e invierno) para el .ics
   var ZONA_MADRID = [
     'BEGIN:VTIMEZONE',
@@ -349,7 +340,7 @@ function mostrarAvisoWhatsApp(aviso) {
       'BEGIN:VALARM',
       'TRIGGER:-P1D',
       'ACTION:DISPLAY',
-      'DESCRIPTION:' + escaparIcs('Mañana: ' + ev.titulo),
+      'DESCRIPTION:' + escaparIcs(window.T('evento.aviso', 'Mañana: ') + ev.titulo),
       'END:VALARM',
       'END:VEVENT',
       'END:VCALENDAR'
@@ -403,7 +394,7 @@ function mostrarAvisoWhatsApp(aviso) {
     opcionGoogle.href = enlaceGoogle(ev);
 
     // En iPhone, el .ics se abre con el Calendario de Apple
-    if (DISPOSITIVO.ios) opcionIcs.textContent = 'Calendario de Apple';
+    if (DISPOSITIVO.ios) opcionIcs.textContent = window.T('cal.apple', 'Calendario de Apple');
 
     // En Android, el propio botón abre Google Calendar, sin desplegable
     if (DISPOSITIVO.android) {
@@ -471,7 +462,7 @@ function mostrarAvisoWhatsApp(aviso) {
     var seleccion = window.getSelection();
     seleccion.removeAllRanges();
     seleccion.addRange(rango);
-    ayuda.textContent = 'mantén pulsado para copiarlo';
+    ayuda.textContent = window.T('codigo.manten', 'mantén pulsado para copiarlo');
     mostrarAvisoWhatsApp(document.getElementById('codigo-aviso'));
   }
 
@@ -494,7 +485,7 @@ function mostrarAvisoWhatsApp(aviso) {
     try { hecho = document.execCommand('copy'); } catch (e) { hecho = false; }
     document.body.removeChild(campo);
     if (hecho) {
-      avisar('¡copiado!');
+      avisar(window.T('codigo.copiado', '¡copiado!'));
     } else {
       seleccionar();
     }
@@ -504,7 +495,7 @@ function mostrarAvisoWhatsApp(aviso) {
     var texto = codigo.textContent.trim();
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(texto).then(function () {
-        avisar('¡copiado!');
+        avisar(window.T('codigo.copiado', '¡copiado!'));
       }, function () {
         copiarAntiguo(texto);
       });

@@ -7,9 +7,11 @@ Landing de una sola página (HTML, CSS y JavaScript puros) pensada para GitHub P
 ```
 index.html          → la página
 css/estilos.css     → colores, tipografías y diseño
-js/main.js          → invitados personalizados, ilustraciones y animaciones sobrias
+js/main.js          → saludo y preboda, ilustraciones, animaciones, calendario…
+js/idioma.js        → elige la versión (?i=CODIGO) y pone los textos en spanglish
 js/correa.js        → la correa de Bimbo que se dibuja con el scroll
-data/invitados.js   → lista de invitados (código, nombre, preboda, idioma)
+data/invitados.js   → las 3 versiones (código, saludo, preboda, idioma)
+data/textos-spanglish.js → textos de la versión spanglish (clave → texto)
 js/vendor/          → GSAP + ScrollTrigger (animaciones), copiados aquí
 fonts/              → tipografías (Archivo, EB Garamond, Homemade Apple)
 img/bimbo/          → ilustraciones de Bimbo (01-portada.png … 12-cierre.png)
@@ -22,12 +24,13 @@ img/og-preview.jpg  → imagen de la vista previa al compartir por WhatsApp
 
 1. Descarga el proyecto (botón verde **Code → Download ZIP** en GitHub) y descomprímelo.
 2. Haz doble clic en `index.html`. Se abrirá en tu navegador.
-3. Para probar un invitado, añade `?i=CODIGO` al final de la dirección, por ejemplo
-   `.../index.html?i=K7M2QX`.
+3. Para probar una versión, añade `?i=CODIGO` al final de la dirección, por ejemplo
+   `.../index.html?i=TP7J44`.
 
 ## Reglas para futuros cambios
 
 - **Textos de Bimbo:** todo lo que dice Bimbo en primera persona («yo», «me», «mi humana»…) va con la clase `.bimbo` (letra Homemade Apple). Los datos prácticos e informativos van en texto normal (EB Garamond).
+- **Spanglish:** cada texto traducible del HTML lleva `data-t="clave"`; su texto en spanglish está en `data/textos-spanglish.js`. Si añades un texto nuevo, ponle su `data-t` y añade la clave allí.
 - **Versión:** al cambiar el CSS o el JS, sube el número `?v=` de `index.html` (en los tres archivos a la vez) para que los móviles no usen la copia vieja guardada en caché.
 
 ## La correa de Bimbo
@@ -47,10 +50,10 @@ en lugar de los recuadros provisionales:
 01-portada · 02-beso-de-tres · 03-cuenta-atras · 04-preboda · 05-ayuntamiento · 06-taxi ·
 07-sigar · 08-recena · 09-abanico · 10-hotel · 11-fotos · 12-cierre
 
-## Invitados de prueba
+## Las 3 versiones (enlaces)
 
-| Código | Nombre | Preboda | Idioma |
+| Versión | Enlace | Preboda | Idioma |
 |---|---|---|---|
-| K7M2QX | Tía Carmen | sí | es |
-| R4TP9B | Primo Javi | no | es |
-| W8HN3J | Luis & Ade | sí | spanglish |
+| Amigos con preboda | https://iameustaquio.github.io/BODA-Landing/?i=TP7J44 | sí | es |
+| Luis y Ade | https://iameustaquio.github.io/BODA-Landing/?i=ZHFNZJ | sí | spanglish |
+| General (sin preboda) | https://iameustaquio.github.io/BODA-Landing/ | no | es |

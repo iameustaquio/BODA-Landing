@@ -162,6 +162,19 @@ strong {
   padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
+/* Lo marcado como oculto (hidden) no se ve nunca, aunque su clase
+   le dé otra forma de mostrarse (p. ej. los subtítulos en inglés,
+   que solo aparecen en la versión spanglish) */
+[hidden] {
+  display: none !important;
+}
+
+/* Versión spanglish: la página espera escondida un instante a que
+   estén los textos (ver js/idioma.js), para que no parpadee */
+html.traduciendo body {
+  visibility: hidden;
+}
+
 .seccion[hidden] {
   display: none;
 }
@@ -411,6 +424,21 @@ main {
   stroke-linejoin: round;
   transform: rotate(-8deg);
   transform-origin: 50% 60%;
+}
+
+/* Subtítulo pequeño bajo un título (versión spanglish: "(a kiss for three)") */
+.subtitulo {
+  margin: 0.4rem 0 0;
+  letter-spacing: 0.14em;
+}
+
+.mano--grande + .subtitulo {
+  margin-top: 0.6rem;
+}
+
+/* Dos frases de Bimbo seguidas: algo más juntas */
+.bimbo + .bimbo--seguido {
+  margin-top: 1rem;
 }
 
 /* Texto normal justo después de una frase de Bimbo */
