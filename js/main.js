@@ -168,6 +168,12 @@
         opacity: 0, y: 14, duration: 0.8, ease: 'power2.out', stagger: 0.1
       }, 0.25);
     }
+    // Caritas de Bimbo: un guiño rápido (de -8º a 4º y vuelta), una vez
+    seccion.querySelectorAll('.carita').forEach(function (carita) {
+      gsap.set(carita, { rotation: -8, transformOrigin: '50% 60%' });
+      tl.to(carita, { rotation: 4, duration: 0.16, ease: 'power2.out' }, 1.15)
+        .to(carita, { rotation: -8, duration: 0.4, ease: 'back.out(2.5)' });
+    });
     animaciones.set(seccion, tl);
   });
 

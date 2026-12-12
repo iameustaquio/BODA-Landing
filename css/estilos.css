@@ -391,6 +391,28 @@ main {
   margin-top: 1.5rem;
 }
 
+/* Carita sonriente garabateada por Bimbo al final de una frase.
+   La última palabra, el paréntesis y la carita van juntos (.sin-partir)
+   para que la carita nunca se quede sola en una línea. */
+.sin-partir {
+  white-space: nowrap;
+}
+
+.carita {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.22em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;        /* ~1,5 px con la letra de Bimbo en el móvil */
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(-8deg);
+  transform-origin: 50% 60%;
+}
+
 /* Texto normal justo después de una frase de Bimbo */
 .bimbo + .texto {
   margin-top: 1.25rem;
