@@ -66,6 +66,11 @@
   --correa-collar-x: 0.47;
   --correa-collar-y: 0.55;
 
+  /* Punto de giro de la cola de Bimbo en la portada (cuando esté por
+     capas: img/bimbo/01-portada-cola.png), en % del dibujo */
+  --cola-giro-x: 72%;
+  --cola-giro-y: 70%;
+
   /* Retícula */
   --margen: 1.75rem;            /* margen lateral mínimo en móvil */
   --ancho-max: 36rem;        /* ancho cómodo de lectura en ordenador */
@@ -1090,13 +1095,15 @@ html.sin-sobre .sobre {
   100%    { transform: translate(0, 0) rotate(0deg); }
 }
 
-.ilustracion img.viva {
+.ilustracion img.viva,
+.ilustracion .capas.viva {
   animation: temblor-dibujo 0.36s steps(1, end) infinite;
   animation-delay: var(--temblor-desfase, 0s);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ilustracion img.viva { animation: none; }
+  .ilustracion img.viva,
+.ilustracion .capas.viva { animation: none; }
 }
 
 /* -----------------------------------------------------------------
@@ -1157,4 +1164,231 @@ html.sin-sobre .sobre {
 
 @media (prefers-reduced-motion: reduce) {
   .agenda__fila--ahora .etiqueta::before { animation: none; }
+}
+
+/* -----------------------------------------------------------------
+   RASCAR A BIMBO (portada, ver js/bimbo.js)
+   ----------------------------------------------------------------- */
+.rascame {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.25rem;
+  margin: 0.4rem 0 0;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  pointer-events: none;
+}
+
+.rascame--visible {
+  opacity: 1;
+  transform: none;
+}
+
+.rascame__flecha {
+  width: 1.6rem;
+  height: 1.7rem;
+  margin-bottom: 0.55rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rascame .bimbo--en-linea {
+  margin: 0;               /* sin márgenes automáticos: junto a la flecha */
+  font-size: 1rem;
+}
+
+/* Bimbo por capas: normal / feliz / cola */
+.capas {
+  position: relative;
+}
+
+.capa {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.capa--feliz,
+.capa--cola {
+  position: absolute;
+  inset: 0;
+}
+
+.capa--feliz { visibility: hidden; }
+.capa--cola  { transform-origin: var(--cola-giro-x) var(--cola-giro-y); }
+
+.rascando .capa--feliz  { visibility: visible; }
+.rascando .capa--normal { visibility: hidden; }
+.rascando .capa--cola   { animation: cola-contenta 0.125s ease-in-out infinite alternate; }
+
+@keyframes cola-contenta {
+  from { transform: rotate(-18deg); }
+  to   { transform: rotate(18deg); }
+}
+
+/* Mientras no estén las capas: un balanceo suave de todo el dibujo */
+.ilustracion.rascando:not(.ilustracion--capas) {
+  animation: balanceo 0.22s ease-in-out infinite alternate;
+}
+
+@keyframes balanceo {
+  from { transform: rotate(-2.5deg); }
+  to   { transform: rotate(2.5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rascando .capa--cola,
+  .ilustracion.rascando:not(.ilustracion--capas) { animation: none; }
+}
+
+/* -----------------------------------------------------------------
+   LANZAR LA PELOTA (cierre, ver js/bimbo.js)
+   ----------------------------------------------------------------- */
+.pelota-juego {
+  margin: -0.75rem 0 2rem;
+}
+
+.pelota-juego__fila {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.pelota {
+  position: relative;
+  z-index: 6;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pelota svg,
+.pelota img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pelota__borde,
+.pelota__costura {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.pelota-juego__lanzame {
+  margin: 0;
+  font-size: 1rem;
+  transform: rotate(-4deg);
+}
+
+.pelota-juego__cuenta {
+  margin: 0.5rem 0 0;
+}
+
+.pelota-juego__bimbo {
+  margin: 0.75rem auto 0;
+}
+
+.bimbo-corre {
+  position: fixed;
+  left: 0;
+  z-index: 50;
+  height: auto;
+  pointer-events: none;
+}
+
+/* -----------------------------------------------------------------
+   ···  (ver js/bimbo.js, apartado 3)
+   Posición de la corona sobre la cabeza de Bimbo dormido, en % del dibujo
+   ----------------------------------------------------------------- */
+.logro {
+  --corona-x: 29%;
+  --corona-y: 33%;
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--papel) url("../img/deco/papel.webp");
+  background-size: 400px 400px;
+  animation: logro-entra 0.35s ease both;
+  cursor: pointer;
+}
+
+.logro--saliendo {
+  animation: logro-sale 0.35s ease both;
+}
+
+@keyframes logro-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes logro-sale  { from { opacity: 1; } to { opacity: 0; } }
+
+.logro__tarjeta {
+  width: min(100%, 26rem);
+  text-align: center;
+}
+
+.logro__bimbo {
+  position: relative;
+  width: min(86%, 22rem);
+  margin: 0 auto;
+}
+
+.logro__bimbo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.logro__corona {
+  position: absolute;
+  left: var(--corona-x);
+  bottom: calc(100% - var(--corona-y));
+  width: 30%;
+  overflow: visible;
+  transform: translateX(-50%) rotate(-12deg);
+  transform-origin: 50% 100%;
+}
+
+.logro__trazo,
+.logro__rayos {
+  fill: none;
+  stroke: #B4442F;          /* rojo teja */
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logro__rayos { stroke-width: 1.6; opacity: 0; }
+
+.logro__brillo {
+  fill: #B4442F;
+}
+
+.logro__mensaje {
+  margin: 2rem 0 0;
+  font-family: var(--f-bimbo);
+  font-size: min(6.2vw, 1.75rem);
+  line-height: 1.7;
+}
+
+.logro__firma {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.8em;
 }

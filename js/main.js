@@ -95,7 +95,7 @@
   if (!sinMovimiento && 'IntersectionObserver' in window) {
     var observador = new IntersectionObserver(function (entradas) {
       entradas.forEach(function (e) {
-        var img = e.target.querySelector('img');
+        var img = e.target.querySelector('.capas, img');
         if (img) img.classList.toggle('viva', e.isIntersecting);
       });
     });

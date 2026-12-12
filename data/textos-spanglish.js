@@ -123,6 +123,16 @@ window.TEXTOS_SPANGLISH = {
   'gracias.texto': 'Thank you for coming, for dancing and for staying until the end.',
   'gracias.bimbo': "Done. They got married. And I didn't get in. At least upload the photos, que quiero verlas.",
 
+  // DETALLES DE BIMBO
+  'portada.rascame': 'scratch me a little',
+  'pelota.lanzame': 'throw it!',
+  'pelota.cuenta': 'Balls thrown:',
+  'pelota.c1': 'Another one!',
+  'pelota.c3': "You're good at this.",
+  'pelota.c5': 'Ok, now I want to get married too.',
+  'pelota.c10': 'See you on the 22nd to keep playing.',
+  'pelota.c20': "Don't you have anything to do?",
+
   // EVENTOS DEL CALENDARIO
   'evento.preboda.titulo': 'Pre-wedding dinner · Natalia & Eustaquio',
   'evento.preboda.descripcion': 'Pre-wedding dinner at El Picón.',

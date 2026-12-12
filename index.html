@@ -41,14 +41,14 @@
   <link rel="preload" href="fonts/homemade-apple.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/deco/papel.webp" as="image" type="image/webp">
 
-  <!-- ?v=15: número de versión. Súbelo cada vez que cambies el CSS o el JS
+  <!-- ?v=16: número de versión. Súbelo cada vez que cambies el CSS o el JS
        para que los móviles no usen la copia vieja guardada en caché -->
-  <link rel="stylesheet" href="css/estilos.css?v=15">
+  <link rel="stylesheet" href="css/estilos.css?v=16">
 
   <!-- Versión del invitado (?i=CODIGO) e idioma: se decide aquí, antes de
        pintar nada, para que la versión spanglish no parpadee en español -->
-  <script src="data/invitados.js?v=15"></script>
-  <script src="js/idioma.js?v=15"></script>
+  <script src="data/invitados.js?v=16"></script>
+  <script src="js/idioma.js?v=16"></script>
 </head>
 <body>
   <!-- ============================================================
@@ -79,7 +79,7 @@
     <p class="sobre__ayuda etiqueta" data-t="sobre.ayuda">Toca el lacre para abrir</p>
   </div>
   <noscript><style>#sobre { display: none; } html { overflow: auto !important; }</style></noscript>
-  <script src="js/sobre.js?v=15"></script>
+  <script src="js/sobre.js?v=16"></script>
 
 
   <main>
@@ -105,6 +105,11 @@
         </p>
 
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/01-portada.png"></figure>
+        <!-- Rascar a Bimbo (ver js/bimbo.js): aparece unos segundos después de abrir el sobre -->
+        <p class="rascame" id="rascame" aria-hidden="true">
+          <svg class="rascame__flecha" viewBox="0 0 30 32" focusable="false"><path d="M5 29.5C5.6 21 10.4 12.2 22.6 4.6M14.6 4.2c2.8-.3 5.6-.2 8 .3-.6 2.3-1.6 4.8-2.6 7.1"/></svg>
+          <span class="bimbo bimbo--en-linea" data-t="portada.rascame">ráscame un poquito</span>
+        </p>
 
         <p class="bimbo anima" data-t="portada.bimbo">Hola, soy Bimbo. Mis humanos se casan y me han dejado a mí el marrón de contároslo. Desliza, que te lo enseño todo.</p>
 
@@ -395,6 +400,17 @@
         <h2 class="titulo"><span class="mano">¡Nos vemos el</span> <span class="caps">22!</span></h2>
         <p class="etiqueta subtitulo anima" data-t="cierre.sub" hidden></p>
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/12-cierre.png"></figure>
+        <!-- Lanzar la pelota (ver js/bimbo.js). Si existe img/deco/pelota.png, se usa en lugar del dibujo -->
+        <div class="pelota-juego anima">
+          <p class="pelota-juego__fila">
+            <button type="button" class="pelota" id="pelota" aria-label="¡lánzamela!">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="pelota__borde" d="M25.6 4.3C14 3.6 4.9 12.1 4.4 23.4 3.9 35 12.6 43.8 24 43.7c11.3-.1 19.8-8.6 19.6-19.9C43.4 12.9 36.2 5 25.6 4.3z"/><path class="pelota__costura" d="M10.2 9.8c5.9 4.3 8.8 9.6 8.6 14.6-.2 5.3-3.2 10.1-8.9 14.2M37.9 9.7c-5.7 4.1-8.5 9.2-8.4 14.3.1 5.4 3.1 10.2 8.8 14.4"/></svg>
+            </button>
+            <span class="bimbo bimbo--en-linea pelota-juego__lanzame" data-t="pelota.lanzame">¡lánzamela!</span>
+          </p>
+          <p class="etiqueta pelota-juego__cuenta"><span data-t="pelota.cuenta">Pelotas lanzadas:</span> <span id="pelotas-n">0</span></p>
+          <p class="bimbo pelota-juego__bimbo" id="pelota-bimbo" aria-live="polite" hidden></p>
+        </div>
         <p class="texto anima" data-t="cierre.texto">Traed hambre y ganas de fiesta.</p>
         <p class="bimbo anima"><span data-t="cierre.bimbo">Y, si podéis, traeros una pelotita para mí (pero solo me dejan las de tenis, las otras me las</span> <span class="sin-partir"><span data-t="cierre.bimbo-final">cargo)</span>&nbsp;<svg class="carita" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16.6 4.3C12.4 2.1 5.3 3.7 3.7 10.1 2.4 15.7 6.5 21.1 12.2 20.8c5.4-.3 9-4 8.6-9.1-.2-1.4-.5-2.5-1-3.4M8.5 9.3l.35 1.9M14.7 8.7l.1 2.1M7.1 14c1.4 3.5 6.6 4.5 9.7.1"/></svg></span></p>
         <p class="bimbo firma anima"><span id="firmado">Firmado:</span><br><span data-t="cierre.firma">Bimbo (y Natalia y Eustaquio, que también vienen)</span></p>
@@ -404,10 +420,10 @@
   </main>
 
   <!-- Textos de la versión spanglish (se carga antes que la lógica) -->
-  <script src="data/textos-spanglish.js?v=15"></script>
+  <script src="data/textos-spanglish.js?v=16"></script>
 
   <!-- Modo «hoy es el día» (según la fecha en España) -->
-  <script src="js/dia.js?v=15"></script>
+  <script src="js/dia.js?v=16"></script>
 
   <!-- GSAP 3.12.7 + ScrollTrigger para las animaciones de scroll
        (copiados en js/vendor para no depender de otra web al abrir) -->
@@ -415,9 +431,12 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
 
   <!-- Lógica de la página -->
-  <script src="js/main.js?v=15"></script>
+  <script src="js/main.js?v=16"></script>
+
+  <!-- Detalles de Bimbo: rascarle, lanzarle la pelota (y algo más) -->
+  <script src="js/bimbo.js?v=16"></script>
 
   <!-- La correa de Bimbo (se dibuja con el scroll) -->
-  <script src="js/correa.js?v=15"></script>
+  <script src="js/correa.js?v=16"></script>
 </body>
 </html>

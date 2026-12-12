@@ -22,6 +22,7 @@ vip/, inglesitos/   → direcciones bonitas que redirigen a cada versión
 fotos/              → dirección del QR de las mesas (sin sobre, directa a las fotos)
 js/sobre.js         → el sobre de entrada (lacre, solapa, tarjeta)
 js/dia.js           → modo «hoy es el día» según la fecha en España
+js/bimbo.js         → rascar a Bimbo (portada) y lanzar la pelota (cierre)
 ```
 
 ## Cómo verla en tu ordenador
@@ -69,3 +70,9 @@ Las carpetas `vip/` e `inglesitos/` solo contienen una página que redirige al i
 - `?fecha=2027-05-22T15:00` hace que la web se comporte como si fuera ese momento (hora de España). Se combina con el código: `?i=K7M2QX&fecha=2027-05-21T20:00`.
 - `?sobre=no` abre la invitación sin el sobre (lo usa `/fotos`).
 - Si dejas `img/deco/lacre.png`, se usa como lacre en lugar del dibujado.
+
+## Ilustraciones por capas y extras (se usan solas en cuanto existan)
+
+- `img/bimbo/01-portada-sin-cola.png`, `01-portada-feliz.png`, `01-portada-cola.png` → Bimbo se rasca: cara feliz y cola que se mueve. Mismo tamaño de lienzo las tres. El punto de giro de la cola se ajusta con `--cola-giro-x` / `--cola-giro-y` al principio de `css/estilos.css`.
+- `img/bimbo/12-cierre.png` (corriendo) y `img/bimbo/12-cierre-vuelta.png` (volviendo con la pelota en la boca).
+- `img/deco/pelota.png` y `img/deco/lacre.png`.
