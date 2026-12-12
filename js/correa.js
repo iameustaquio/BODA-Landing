@@ -531,12 +531,9 @@
     pintar();
     irA(objetivo());
 
-    if (window.ScrollTrigger) {
-      window.gsap.registerPlugin(window.ScrollTrigger);
-      window.ScrollTrigger.create({ start: 0, end: 'max', onUpdate: alHacerScroll });
-    } else {
-      window.addEventListener('scroll', alHacerScroll, { passive: true });
-    }
+    // Un simple aviso de scroll (pasivo): siempre llega hasta el final
+    // aunque la página crezca al cargar las ilustraciones
+    window.addEventListener('scroll', alHacerScroll, { passive: true });
   }
 
   // Recalcular si cambia el tamaño de la pantalla, cargan las letras o
