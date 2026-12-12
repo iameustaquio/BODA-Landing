@@ -41,9 +41,9 @@
   <link rel="preload" href="fonts/homemade-apple.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/deco/papel.webp" as="image" type="image/webp">
 
-  <!-- ?v=10: número de versión. Súbelo cada vez que cambies el CSS o el JS
+  <!-- ?v=11: número de versión. Súbelo cada vez que cambies el CSS o el JS
        para que los móviles no usen la copia vieja guardada en caché -->
-  <link rel="stylesheet" href="css/estilos.css?v=10">
+  <link rel="stylesheet" href="css/estilos.css?v=11">
 </head>
 <body>
 
@@ -293,14 +293,14 @@
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/12-cierre.png"></figure>
         <p class="texto anima">Traed hambre y ganas de fiesta.</p>
         <p class="bimbo anima">Y, si podéis, traeros una pelotita para mí (pero solo me dejan las de tenis, las otras me las cargo :)</p>
-        <p class="bimbo firma anima">Firmado: Bimbo (y Natalia y Eustaquio, que también vienen)</p>
+        <p class="bimbo firma anima"><span id="firmado">Firmado:</span><br>Bimbo (y Natalia y Eustaquio, que también vienen)</p>
       </div>
     </section>
 
   </main>
 
   <!-- Datos de los invitados (se carga antes que la lógica) -->
-  <script src="data/invitados.js?v=10"></script>
+  <script src="data/invitados.js?v=11"></script>
 
   <!-- GSAP 3.12.7 + ScrollTrigger para las animaciones de scroll
        (copiados en js/vendor para no depender de otra web al abrir) -->
@@ -308,9 +308,9 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
 
   <!-- Lógica de la página -->
-  <script src="js/main.js?v=10"></script>
+  <script src="js/main.js?v=11"></script>
 
   <!-- La correa de Bimbo (se dibuja con el scroll) -->
-  <script src="js/correa.js?v=10"></script>
+  <script src="js/correa.js?v=11"></script>
 </body>
 </html>
