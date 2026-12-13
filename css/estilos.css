@@ -1083,30 +1083,6 @@ html.sin-sobre .sobre {
 }
 
 /* -----------------------------------------------------------------
-   ILUSTRACIONES "VIVAS" ("line boil")
-   Cada ~120 ms salta a una de 3 posiciones casi iguales, sin
-   transición entre ellas: el dibujo "respira". Solo transform.
-   La clase .viva la pone js/main.js solo mientras se ve en pantalla.
-   ----------------------------------------------------------------- */
-@keyframes temblor-dibujo {
-  0%      { transform: translate(0, 0) rotate(0deg); }
-  33.33%  { transform: translate(0.7px, -0.5px) rotate(0.25deg); }
-  66.67%  { transform: translate(-0.5px, 0.6px) rotate(-0.3deg); }
-  100%    { transform: translate(0, 0) rotate(0deg); }
-}
-
-.ilustracion img.viva,
-.ilustracion .capas.viva {
-  animation: temblor-dibujo 0.36s steps(1, end) infinite;
-  animation-delay: var(--temblor-desfase, 0s);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ilustracion img.viva,
-.ilustracion .capas.viva { animation: none; }
-}
-
-/* -----------------------------------------------------------------
    MODO «HOY ES EL DÍA» (ver js/dia.js)
    ----------------------------------------------------------------- */
 .hoy__plan {
@@ -1391,4 +1367,21 @@ html.sin-sobre .sobre {
   display: block;
   margin-top: 0.5rem;
   font-size: 0.8em;
+}
+
+/* -----------------------------------------------------------------
+   ILUSTRACIONES QUE SE DIBUJAN AL HACER SCROLL (ver js/main.js, 2b)
+   La imagen guarda su sitio sin verse; encima, el SVG con la máscara
+   del garabato que la va pintando. Al terminar se quita el SVG.
+   ----------------------------------------------------------------- */
+.ilustracion img.por-dibujar {
+  visibility: hidden;
+}
+
+.ilustracion .dibujo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }

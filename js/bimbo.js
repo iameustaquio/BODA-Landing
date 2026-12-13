@@ -10,7 +10,9 @@
      mueve). Punto de giro de la cola: --cola-giro-x / --cola-giro-y
      en css/estilos.css. Mientras falte alguno: balanceo suave.
    - img/deco/pelota.png → la pelota (si no, la dibujada en SVG).
-   - img/bimbo/12-cierre.png → Bimbo corriendo a por la pelota.
+   - img/bimbo/12-cierre.png → Bimbo corriendo a por la pelota (es
+     también la ilustración del cierre). Mientras no exista, al lanzar
+     solo vuela la pelota y vuelve rebotando. Nunca se usa la portada.
    - img/bimbo/12-cierre-vuelta.png → Bimbo volviendo con la pelota
      (si no, la de ida volteada).
    ================================================================= */
@@ -70,8 +72,6 @@
         img.src = CAPAS[n];
         capas.appendChild(img);
       });
-      var anterior = fig.querySelector('img');
-      if (anterior && anterior.classList.contains('viva')) capas.classList.add('viva');
       Array.prototype.slice.call(fig.children).forEach(function (hijo) { fig.removeChild(hijo); });
       fig.appendChild(capas);
       fig.classList.add('ilustracion--capas');
@@ -193,11 +193,31 @@
       var dir = haciaDerecha ? 1 : -1;
       var fuera = haciaDerecha ? ancho - caja.left + 60 : -(caja.right + 60);
 
+      function alTerminar() {
+        pelota.classList.remove('pelota--fuera');
+        jugando = false;
+        sumar();
+      }
+
+      // Sin Bimbo corriendo (aún no existe 12-cierre.png): la pelota vuela
+      // en arco y vuelve sola, rebotando, a su sitio (~1,5 s)
+      if (!hayIda) {
+        gsap.timeline({ onComplete: alTerminar })
+          .to(pelota, { x: fuera, duration: 0.6, ease: 'power1.in' }, 0)
+          .to(pelota, { y: -150, duration: 0.28, ease: 'power2.out' }, 0)
+          .to(pelota, { y: 40, duration: 0.32, ease: 'power2.in' }, 0.28)
+          .to(pelota, { rotation: dir * 540, duration: 0.6, ease: 'none' }, 0)
+          .set(pelota, { y: 0 }, 0.6)
+          .to(pelota, { x: 0, rotation: 0, duration: 0.9, ease: 'power2.out' }, 0.6)
+          .fromTo(pelota, { y: -70 }, { y: 0, duration: 0.9, ease: 'bounce.out' }, 0.6);
+        return;
+      }
+
       // Bimbo corriendo: una imagen fija que cruza la pantalla
       var corredor = document.createElement('img');
       corredor.className = 'bimbo-corre';
       corredor.alt = '';
-      corredor.src = hayIda ? IDA : 'img/bimbo/01-portada.png';
+      corredor.src = IDA;
       document.body.appendChild(corredor);
       var w = Math.min(ancho * 0.36, 160);
       corredor.style.width = w + 'px';
@@ -206,10 +226,8 @@
 
       var tl = gsap.timeline({
         onComplete: function () {
-          corredor.parentNode && corredor.parentNode.removeChild(corredor);
-          pelota.classList.remove('pelota--fuera');
-          jugando = false;
-          sumar();
+          if (corredor.parentNode) corredor.parentNode.removeChild(corredor);
+          alTerminar();
         }
       });
 
@@ -220,16 +238,18 @@
         .to(pelota, { rotation: dir * 720, duration: 0.75, ease: 'none' }, 0);
 
       // Ida: Bimbo cruza a saltitos en esa dirección
+      // (el dibujo de 12-cierre.png mira a la derecha; si va a la izquierda, se voltea)
       var desde = haciaDerecha ? izq : der, hasta = haciaDerecha ? der : izq;
       tl.set(corredor, { x: desde, scaleX: haciaDerecha ? 1 : -1 }, 0.2)
         .to(corredor, { x: hasta, duration: 0.85, ease: 'none' }, 0.2)
         .to(corredor, { y: -16, duration: 0.106, ease: 'sine.out', yoyo: true, repeat: 7 }, 0.2);
 
-      // Vuelta: con la pelota en la boca
+      // Vuelta: con la pelota en la boca (12-cierre-vuelta.png, o la de
+      // ida volteada si aún no existe)
       tl.call(function () {
-        if (hayVuelta) { corredor.src = VUELTA; }
+        if (hayVuelta) corredor.src = VUELTA;
       }, null, 1.3)
-        .set(corredor, { x: hasta, scaleX: hayVuelta ? 1 : (haciaDerecha ? -1 : 1) }, 1.3)
+        .set(corredor, { x: hasta, scaleX: hayVuelta ? (haciaDerecha ? 1 : -1) : (haciaDerecha ? -1 : 1) }, 1.3)
         .to(corredor, { x: desde, duration: 1.0, ease: 'none' }, 1.3)
         .to(corredor, { y: -16, duration: 0.125, ease: 'sine.out', yoyo: true, repeat: 7 }, 1.3);
 

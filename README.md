@@ -48,6 +48,8 @@ al principio de `css/estilos.css`:
 
 ## Ilustraciones
 
+Las de las secciones (02 a 12) se «dibujan» solas al hacer scroll (una máscara con un garabato a mano, en `js/main.js`, apartado 2b). La de la portada se descubre con el sobre.
+
 Deja tus PNG (fondo transparente, **máximo 1000 px de ancho** para que la web
 cargue rápido en el móvil) en `img/bimbo/` con estos nombres y aparecerán solos
 en lugar de los recuadros provisionales:
@@ -74,5 +76,5 @@ Las carpetas `vip/` e `inglesitos/` solo contienen una página que redirige al i
 ## Ilustraciones por capas y extras (se usan solas en cuanto existan)
 
 - `img/bimbo/01-portada-sin-cola.png`, `01-portada-feliz.png`, `01-portada-cola.png` → Bimbo se rasca: cara feliz y cola que se mueve. Mismo tamaño de lienzo las tres. El punto de giro de la cola se ajusta con `--cola-giro-x` / `--cola-giro-y` al principio de `css/estilos.css`.
-- `img/bimbo/12-cierre.png` (corriendo) y `img/bimbo/12-cierre-vuelta.png` (volviendo con la pelota en la boca).
+- `img/bimbo/12-cierre.png` (Bimbo corriendo tras la pelota, mirando a la derecha; es también la ilustración del cierre) y `img/bimbo/12-cierre-vuelta.png` (volviendo con la pelota en la boca, mirando a la izquierda). Mientras no exista `12-cierre.png`, al lanzar solo vuela la pelota y vuelve rebotando.
 - `img/deco/pelota.png` y `img/deco/lacre.png`.

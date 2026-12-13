@@ -68,6 +68,8 @@
       imagen.loading = 'lazy';
     }
     imagen.onload = function () {
+      // Las de las secciones (no la portada) se "dibujan" con el scroll
+      if (!esPortada) dibujarAlHacerScroll(figura, imagen, n);
       imagen.classList.remove('cargando');
       if (hueco.parentNode) figura.removeChild(hueco);
       // La altura de la sección cambia: recalculamos la correa
@@ -84,25 +86,130 @@
   });
 
   /* ---------------------------------------------------------------
-     2b. ILUSTRACIONES "VIVAS"
-     Temblor de dibujo animado a mano ("line boil"): cada ~120 ms la
-     ilustración salta a una de 3 posiciones casi iguales (ver
-     .ilustracion img.viva en el CSS). Solo mientras se ve en pantalla
-     y nunca con "reducir movimiento".
+     2b. LAS ILUSTRACIONES SE "DIBUJAN" AL HACER SCROLL
+     Como son PNG, se revelan con una máscara: un único trazo blanco
+     muy grueso, a mano alzada (un garabato en zigzag de lado a lado,
+     distinto en cada ilustración), que se va pintando con el scroll:
+     empieza cuando la ilustración asoma por abajo (top 90%) y termina
+     cuando su centro llega a mitad de pantalla. Nunca empieza antes de
+     que la punta de la correa llegue a su sección.
+     - Una vez dibujada, se queda (aunque se suba) y se quita la máscara.
+     - Solo una máscara a la vez: si empieza otra, la anterior se completa.
+     - Con "reducir movimiento" (o sin GSAP) se ve directamente.
      --------------------------------------------------------------- */
-  var sinMovimiento = window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!sinMovimiento && 'IntersectionObserver' in window) {
-    var observador = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (e) {
-        var img = e.target.querySelector('.capas, img');
-        if (img) img.classList.toggle('viva', e.isIntersecting);
-      });
-    });
-    figuras.forEach(function (figura, n) {
-      // Cada una con su propio ritmo, para que no tiemblen a la vez
-      figura.style.setProperty('--temblor-desfase', (-(n * 0.37) % 0.36).toFixed(2) + 's');
-      observador.observe(figura);
+  var mascaraActiva = null;
+  var contadorMascaras = 0;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  // Curva suave que pasa por todos los puntos
+  function curva(p) {
+    var d = 'M' + p[0].x.toFixed(1) + ',' + p[0].y.toFixed(1);
+    for (var i = 0; i < p.length - 1; i++) {
+      var a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+      d += ' C' + (b.x + (c.x - a.x) / 6).toFixed(1) + ',' + (b.y + (c.y - a.y) / 6).toFixed(1) +
+        ' ' + (c.x - (e.x - b.x) / 6).toFixed(1) + ',' + (c.y - (e.y - b.y) / 6).toFixed(1) +
+        ' ' + c.x.toFixed(1) + ',' + c.y.toFixed(1);
+    }
+    return d;
+  }
+
+  // Garabato que cubre toda la imagen (W × H), con semilla fija
+  function garabato(W, H, semilla) {
+    var s = (semilla + 1) * 7919 % 2147483647;
+    function azar() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+    var grosor = Math.round(W * 0.16);
+    var fuera = grosor * 0.6;
+    var y = -grosor * 0.4;
+    var izquierda = true;
+    var puntos = [{ x: -fuera, y: y }];
+    while (y < H + grosor * 0.5) {
+      // Cada pasada baja un poco menos que el grosor: no quedan huecos
+      var paso = grosor * (0.56 + azar() * 0.1);
+      y += paso;
+      puntos.push({ x: W * (0.35 + azar() * 0.3), y: y - paso * (0.47 + azar() * 0.06) });
+      puntos.push({ x: izquierda ? W + fuera : -fuera, y: y + (azar() - 0.5) * paso * 0.15 });
+      izquierda = !izquierda;
+    }
+    return { d: curva(puntos), grosor: grosor };
+  }
+
+  function dibujarAlHacerScroll(figura, imagen, semilla) {
+    var seccion = figura.closest('.seccion');
+    var gsap = window.gsap, ST = window.ScrollTrigger;
+    if (!window.ANIMAR || !ST || !seccion || seccion.hidden ||
+        !imagen.naturalWidth || !imagen.naturalHeight) return;
+    gsap.registerPlugin(ST);
+
+    var W = 1000, H = Math.round(1000 * imagen.naturalHeight / imagen.naturalWidth);
+    var svg = null, trazo = null, largo = 0, maximo = 0, terminado = false, tween = null;
+    imagen.classList.add('por-dibujar');   // ocupa su sitio, pero aún no se ve
+
+    function crearMascara() {
+      var id = 'mascara-dibujo-' + (++contadorMascaras);
+      var g = garabato(W, H, semilla);
+      svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'dibujo');
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.setAttribute('aria-hidden', 'true');
+      var mascara = document.createElementNS(NS, 'mask');
+      mascara.setAttribute('id', id);
+      mascara.setAttribute('maskUnits', 'userSpaceOnUse');
+      mascara.setAttribute('x', -g.grosor);
+      mascara.setAttribute('y', -g.grosor);
+      mascara.setAttribute('width', W + 2 * g.grosor);
+      mascara.setAttribute('height', H + 2 * g.grosor);
+      trazo = document.createElementNS(NS, 'path');
+      trazo.setAttribute('d', g.d);
+      trazo.setAttribute('fill', 'none');
+      trazo.setAttribute('stroke', '#fff');
+      trazo.setAttribute('stroke-width', g.grosor);
+      trazo.setAttribute('stroke-linecap', 'round');
+      trazo.setAttribute('stroke-linejoin', 'round');
+      mascara.appendChild(trazo);
+      var defs = document.createElementNS(NS, 'defs');
+      defs.appendChild(mascara);
+      svg.appendChild(defs);
+      var dibujo = document.createElementNS(NS, 'image');
+      dibujo.setAttribute('href', imagen.currentSrc || imagen.src);
+      dibujo.setAttribute('width', W);
+      dibujo.setAttribute('height', H);
+      dibujo.setAttribute('preserveAspectRatio', 'none');
+      dibujo.setAttribute('mask', 'url(#' + id + ')');
+      svg.appendChild(dibujo);
+      figura.appendChild(svg);
+      largo = trazo.getTotalLength();
+      trazo.style.strokeDasharray = largo + ' ' + largo;
+      trazo.style.strokeDashoffset = largo;
+    }
+
+    function terminar() {
+      if (terminado) return;
+      terminado = true;
+      imagen.classList.remove('por-dibujar');
+      if (svg && svg.parentNode) svg.parentNode.removeChild(svg);
+      svg = trazo = null;
+      if (mascaraActiva === control) mascaraActiva = null;
+      if (tween) { if (tween.scrollTrigger) tween.scrollTrigger.kill(); tween.kill(); }
+    }
+    var control = { terminar: terminar };
+
+    var estado = { p: 0 };
+    tween = gsap.to(estado, {
+      p: 1,
+      ease: 'none',
+      scrollTrigger: { trigger: figura, start: 'top 90%', end: 'center 50%', scrub: 0.4 },
+      onUpdate: function () {
+        if (terminado || !seccion.revelada) return;   // espera a la correa
+        if (estado.p <= maximo) return;               // al subir, no se borra
+        maximo = estado.p;
+        if (!svg) {
+          if (mascaraActiva && mascaraActiva !== control) mascaraActiva.terminar();
+          mascaraActiva = control;
+          crearMascara();
+        }
+        trazo.style.strokeDashoffset = largo * (1 - maximo);
+        if (maximo >= 0.995) terminar();
+      }
     });
   }
 
@@ -110,7 +217,8 @@
      3. APARICIÓN DE CADA SECCIÓN (sobria)
      - Títulos grandes: palabra a palabra.
      - Textos: fundido + subida corta (14px).
-     - Ilustraciones: fundido con una rotación muy leve (2-3 grados).
+     - Ilustración de la portada: fundido con una rotación muy leve;
+       las demás se dibujan con el scroll (ver 2b).
      Cada sección aparece cuando la PUNTA DE LA CORREA llega a ella
      (ver js/correa.js, que llama a window.revelarSeccion).
      Si el sistema pide "reducir movimiento" o GSAP no ha cargado,
@@ -169,7 +277,12 @@
       }, 0);
     }
     ilustraciones.forEach(function (ilustracion) {
-      tl.from(ilustracion, {
+      // La de la portada aparece con un fundido; las demás se "dibujan"
+      // con el scroll (2b) y aquí solo aparece su hueco provisional
+      var objetivo = ilustracion.closest('#portada') ? ilustracion :
+        ilustracion.querySelector('.ilustracion__hueco');
+      if (!objetivo) return;
+      tl.from(objetivo, {
         opacity: 0, y: 14, rotation: -2.5, duration: 1, ease: 'power2.out'
       }, 0.15);
     });
@@ -198,6 +311,7 @@
       if (enEspera.indexOf(seccion) < 0) enEspera.push(seccion);
       return;
     }
+    seccion.revelada = true;   // la punta de la correa ya ha llegado
     if (!animaciones.has(seccion) && !seccion.hidden) preparar(seccion);
     var tl = animaciones.get(seccion);
     if (tl && !tl.isActive() && tl.progress() === 0) tl.play();

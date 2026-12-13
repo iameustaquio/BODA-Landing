@@ -550,6 +550,8 @@
   window.recalcularCorrea = function () {
     clearTimeout(temporizador);
     temporizador = setTimeout(function () {
+      // Las posiciones han cambiado: también para el dibujo de las ilustraciones
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
       construir();
       if (ANIMAR) { pintar(); alHacerScroll(); }
     }, 200);
