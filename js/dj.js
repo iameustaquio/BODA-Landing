@@ -359,7 +359,7 @@
      3. EL BUSCADOR (iTunes)
      --------------------------------------------------------------- */
   var resultados = [];
-  var controlador = null, espera = null;
+  var espera = null;
   var busquedaActual = 0;     // cada búsqueda lleva un número; solo vale la última
   var cache = {};             // resultados ya buscados, por texto
   var buscando = $('dj-buscando');
@@ -370,29 +370,106 @@
   // Pide a iTunes (con un reintento) solo si la búsqueda n sigue siendo
   // la última. Si deja de serlo, la promesa se queda sin resolver: ni
   // se reintenta ni se avisa.
-  function pedirITunes(texto, n) {
-    var url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(texto) +
-      '&media=music&entity=song&limit=8&country=es';
-    function intento() {
-      var ac = new AbortController();
-      controlador = ac;
-      var reloj = setTimeout(function () { ac.abort(); }, 6000);
-      return fetch(url, { signal: ac.signal }).then(function (r) {
+  // Modo diagnóstico: ?debug=dj muestra cada intento bajo el buscador
+  var depurar = /(^|[?&])debug=dj(&|$)/.test(window.location.search);
+  var cajaDebug = null;
+  if (depurar) {
+    cajaDebug = document.createElement('ol');
+    cajaDebug.className = 'dj__debug';
+    $('dj-buscador').appendChild(cajaDebug);
+  }
+  function anotar(texto) {
+    if (!cajaDebug) return;
+    var li = document.createElement('li');
+    li.textContent = texto;
+    cajaDebug.insertBefore(li, cajaDebug.firstChild);
+    while (cajaDebug.children.length > 15) cajaDebug.removeChild(cajaDebug.lastChild);
+  }
+
+  var cancelarIntento = null;   // corta el intento en marcha (JSONP o fetch)
+  var numeroJsonp = 0;
+
+  // JSONP: el método que documenta Apple para webs (sin fetch ni CORS)
+  function pedirJsonp(url) {
+    return new Promise(function (resolver, rechazar) {
+      var nombre = 'bodaDJ_' + Date.now().toString(36) + '_' + (++numeroJsonp);
+      var script = document.createElement('script');
+      var terminado = false;
+      var reloj;
+      function limpiar() {
+        terminado = true;
         clearTimeout(reloj);
-        if (!r.ok) throw new Error('http');
-        return r.json();
-      }, function (err) { clearTimeout(reloj); throw err; });
-    }
-    var parada = new Promise(function () {});
-    return intento().catch(function (err) {
-      if (!esActual(n)) return parada;
-      return intento();   // un reintento
-    }).then(function (datos) {
-      return esActual(n) ? datos : parada;
-    }, function (err) {
-      if (!esActual(n)) return parada;
-      throw err;
+        if (script.parentNode) script.parentNode.removeChild(script);
+        // si la respuesta llega tarde, que no dé error y se borre sola
+        window[nombre] = function () { try { delete window[nombre]; } catch (e) { window[nombre] = undefined; } };
+      }
+      function fallar(nombreError, msg) {
+        if (terminado) return;
+        limpiar();
+        var err = new Error(msg);
+        err.name = nombreError;
+        rechazar(err);
+      }
+      window[nombre] = function (datos) {
+        if (terminado) return;
+        limpiar();
+        try { delete window[nombre]; } catch (e) { window[nombre] = undefined; }
+        resolver(datos);
+      };
+      script.onerror = function () {
+        fallar('ScriptError', 'no se pudo cargar el script');
+        try { delete window[nombre]; } catch (e) { window[nombre] = undefined; }
+      };
+      reloj = setTimeout(function () { fallar('TimeoutError', 'sin respuesta en 6 s'); }, 6000);
+      cancelarIntento = function () { fallar('AbortError', 'búsqueda cancelada'); };
+      script.src = url + '&callback=' + nombre;
+      script.async = true;
+      document.head.appendChild(script);
     });
+  }
+
+  function pedirFetch(url) {
+    var ac = new AbortController();
+    cancelarIntento = function () { ac.abort(); };
+    var reloj = setTimeout(function () { ac.abort(); }, 6000);
+    return fetch(url, { signal: ac.signal }).then(function (r) {
+      clearTimeout(reloj);
+      if (!r.ok) { var e = new Error('HTTP ' + r.status); e.name = 'HttpError'; throw e; }
+      return r.json();
+    }, function (err) { clearTimeout(reloj); throw err; });
+  }
+
+  // Tres intentos: JSONP → fetch → JSONP sin país. Si la búsqueda deja
+  // de ser la última, la promesa se queda sin resolver: ni se sigue
+  // probando ni se avisa.
+  function pedirITunes(texto, n) {
+    var base = 'https://itunes.apple.com/search?term=' + encodeURIComponent(texto) +
+      '&media=music&entity=song&limit=8';
+    var intentos = [
+      { nombre: 'jsonp', hacer: function () { return pedirJsonp(base + '&country=es'); } },
+      { nombre: 'fetch', hacer: function () { return pedirFetch(base + '&country=es'); } },
+      { nombre: 'jsonp sin país', hacer: function () { return pedirJsonp(base); } }
+    ];
+    var parada = new Promise(function () {});
+    function probar(k) {
+      if (!esActual(n)) return parada;
+      var intento = intentos[k];
+      var t0 = Date.now();
+      return intento.hacer().then(function (datos) {
+        var lista = datos && datos.results;
+        if (!Array.isArray(lista)) { var e = new Error('respuesta sin results'); e.name = 'FormatoError'; throw e; }
+        anotar('«' + texto + '» ' + intento.nombre + ': bien, ' + lista.length + ' resultados · ' + (Date.now() - t0) + ' ms');
+        return esActual(n) ? datos : parada;
+      }).catch(function (err) {
+        if (err === parada) return parada;
+        anotar('«' + texto + '» ' + intento.nombre + ': ' + (err && err.name) + ': ' + (err && err.message) +
+          ' · ' + (Date.now() - t0) + ' ms');
+        if (!esActual(n)) return parada;
+        if (k + 1 < intentos.length) return probar(k + 1);
+        throw err;
+      });
+    }
+    return probar(0);
   }
 
   function filaCancion(c, i, enLista) {
@@ -452,7 +529,7 @@
     var texto = campo.value.trim();
     var clave = texto.toLowerCase();
     var n = ++busquedaActual;
-    if (controlador) { controlador.abort(); controlador = null; }
+    if (cancelarIntento) { cancelarIntento(); cancelarIntento = null; }
     decir('');
     buscando.hidden = true;
     if (texto.length < 2) {

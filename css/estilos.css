@@ -1705,3 +1705,16 @@ html.sin-sobre .sobre {
 @media (prefers-reduced-motion: reduce) {
   .dj__flecha { transition: none; }
 }
+
+/* Modo diagnóstico del buscador (?debug=dj) */
+.dj__debug {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  opacity: 0.8;
+}
