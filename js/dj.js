@@ -3,8 +3,8 @@
    -----------------------------------------------------------------
    1. El reproductor de CD portátil (SVG dibujado a mano, con semilla
       fija para que el temblor del trazo sea siempre el mismo).
-   2. Un único <audio> para los fragmentos de 30 s de iTunes.
-   3. El buscador (iTunes Search API, sin clave).
+   2. Un único <audio> para los fragmentos de 30 s de Deezer.
+   3. El buscador (API de Deezer por JSONP, sin clave).
    4. Pedir la canción: POST a la aplicación de Apps Script de la hoja
       (data/config.js → urlDJ). Solo se manda el número de la canción:
       nunca el nombre ni ningún dato del invitado.
@@ -240,13 +240,16 @@
   }
 
   function reproducir() {
-    if (!actual || !actual.previewUrl) return;
+    if (!actual || !audio.getAttribute('src')) return;
     var promesa = audio.play();
     if (promesa && promesa.catch) promesa.catch(function () {});
   }
   audio.addEventListener('play', function () { velocidad(1); });
   audio.addEventListener('pause', function () { velocidad(0); });
-  audio.addEventListener('ended', function () { velocidad(0); pintarLcd('FIN'); });
+  audio.addEventListener('ended', function () {
+    if (audio.src === SILENCIO) return;
+    velocidad(0); pintarLcd('FIN');
+  });
 
   function pausar() { if (!audio.paused) audio.pause(); }
   function parar() {
@@ -264,7 +267,17 @@
   /* ---------------------------------------------------------------
      Cargar una canción en el reproductor (y que suene)
      --------------------------------------------------------------- */
-  function portadaGrande(url) { return (url || '').replace(/\/\d+x\d+bb\./, '/300x300bb.'); }
+  function portadaGrande(c) {
+    if (c.portada) return c.portada;
+    return (c.artworkUrl100 || '')
+      .replace(/\/\d+x\d+bb\./, '/300x300bb.')                 // iTunes
+      .replace(/\/(?:56|120|250)x(?:56|120|250)-/, '/500x500-');  // Deezer
+  }
+
+  // Un instante de silencio: al tocar una canción de la lista se pone
+  // a sonar enseguida (dentro del toque) para que el iPhone deje luego
+  // reproducir el fragmento renovado
+  var SILENCIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 
   var pedidas = [];
   try { pedidas = JSON.parse(localStorage.getItem('boda-dj-pedidas') || '[]') || []; } catch (e) {}
@@ -294,7 +307,7 @@
     pausar();
 
     function ponerDisco() {
-      portada.setAttribute('href', portadaGrande(c.artworkUrl100));
+      portada.setAttribute('href', portadaGrande(c));
       pintarLcd();
     }
 
@@ -316,8 +329,25 @@
       ponerDisco();
     }
     // Que suene (la orden se da dentro del toque del invitado)
-    audio.src = c.previewUrl || '';
-    reproducir();
+    var caducada = c.pedida && /^dz/.test(String(c.trackId)) &&
+      !(c.renovada && Date.now() - c.renovada < 30 * 60 * 1000);
+    if (caducada) {
+      audio.src = SILENCIO;
+      reproducir();
+      renovarFragmento(c).then(function () {
+        if (actual !== c) return;
+        audio.src = c.previewUrl;
+        portada.setAttribute('href', portadaGrande(c));
+        reproducir();
+      }, function () {
+        if (actual !== c) return;
+        pausar();
+        decir(T('dj.error', 'Se me ha enredado el cable de los cascos. Prueba otra vez.'));
+      });
+    } else {
+      audio.src = c.previewUrl || '';
+      reproducir();
+    }
 
     tituloCancion.textContent = c.trackName || '';
     artistaCancion.textContent = c.artistName || '';
@@ -356,7 +386,7 @@
   });
 
   /* ---------------------------------------------------------------
-     3. EL BUSCADOR (iTunes)
+     3. EL BUSCADOR (Deezer)
      --------------------------------------------------------------- */
   var resultados = [];
   var espera = null;
@@ -367,9 +397,6 @@
 
   function esActual(n) { return n === busquedaActual; }
 
-  // Pide a iTunes (con un reintento) solo si la búsqueda n sigue siendo
-  // la última. Si deja de serlo, la promesa se queda sin resolver: ni
-  // se reintenta ni se avisa.
   // Modo diagnóstico: ?debug=dj muestra cada intento bajo el buscador
   var depurar = /(^|[?&])debug=dj(&|$)/.test(window.location.search);
   var cajaDebug = null;
@@ -389,8 +416,8 @@
   var cancelarIntento = null;   // corta el intento en marcha (JSONP o fetch)
   var numeroJsonp = 0;
 
-  // JSONP: el método que documenta Apple para webs (sin fetch ni CORS)
-  function pedirJsonp(url) {
+  // JSONP: un <script> con un nombre de función único (sin fetch ni CORS)
+  function pedirJsonp(url, cancelable) {
     return new Promise(function (resolver, rechazar) {
       var nombre = 'bodaDJ_' + Date.now().toString(36) + '_' + (++numeroJsonp);
       var script = document.createElement('script');
@@ -421,48 +448,52 @@
         try { delete window[nombre]; } catch (e) { window[nombre] = undefined; }
       };
       reloj = setTimeout(function () { fallar('TimeoutError', 'sin respuesta en 6 s'); }, 6000);
-      cancelarIntento = function () { fallar('AbortError', 'búsqueda cancelada'); };
+      if (cancelable !== false) cancelarIntento = function () { fallar('AbortError', 'búsqueda cancelada'); };
       script.src = url + '&callback=' + nombre;
       script.async = true;
       document.head.appendChild(script);
     });
   }
 
-  function pedirFetch(url) {
-    var ac = new AbortController();
-    cancelarIntento = function () { ac.abort(); };
-    var reloj = setTimeout(function () { ac.abort(); }, 6000);
-    return fetch(url, { signal: ac.signal }).then(function (r) {
-      clearTimeout(reloj);
-      if (!r.ok) { var e = new Error('HTTP ' + r.status); e.name = 'HttpError'; throw e; }
-      return r.json();
-    }, function (err) { clearTimeout(reloj); throw err; });
+  // Deezer → el formato interno de la canción. El id lleva delante «dz»,
+  // igual que en la hoja, para distinguirlo de las antiguas de iTunes.
+  function desdeDeezer(t) {
+    var album = t.album || {};
+    return {
+      trackId: 'dz' + t.id,
+      trackName: t.title || '',
+      artistName: (t.artist && t.artist.name) || '',
+      previewUrl: t.preview || '',
+      artworkUrl100: album.cover_medium || '',
+      portada: album.cover_big || album.cover_medium || ''
+    };
   }
 
-  // Tres intentos: JSONP → fetch → JSONP sin país. Si la búsqueda deja
-  // de ser la última, la promesa se queda sin resolver: ni se sigue
-  // probando ni se avisa.
-  function pedirITunes(texto, n) {
-    var base = 'https://itunes.apple.com/search?term=' + encodeURIComponent(texto) +
-      '&media=music&entity=song&limit=8';
-    var intentos = [
-      { nombre: 'jsonp', hacer: function () { return pedirJsonp(base + '&country=es'); } },
-      { nombre: 'fetch', hacer: function () { return pedirFetch(base + '&country=es'); } },
-      { nombre: 'jsonp sin país', hacer: function () { return pedirJsonp(base); } }
-    ];
+  function errorDeezer(datos) {
+    var e = new Error((datos.error.type || '') + ' ' + (datos.error.message || ''));
+    e.name = 'DeezerError';
+    return e;
+  }
+
+  // Búsqueda en Deezer por JSONP, con un reintento. Si la búsqueda deja
+  // de ser la última, la promesa se queda sin resolver: ni se reintenta
+  // ni se avisa.
+  function pedirDeezer(texto, n) {
+    var url = 'https://api.deezer.com/search?q=' + encodeURIComponent(texto) + '&limit=8&output=jsonp';
+    var intentos = ['deezer', 'deezer (reintento)'];
     var parada = new Promise(function () {});
     function probar(k) {
       if (!esActual(n)) return parada;
-      var intento = intentos[k];
       var t0 = Date.now();
-      return intento.hacer().then(function (datos) {
-        var lista = datos && datos.results;
-        if (!Array.isArray(lista)) { var e = new Error('respuesta sin results'); e.name = 'FormatoError'; throw e; }
-        anotar('«' + texto + '» ' + intento.nombre + ': bien, ' + lista.length + ' resultados · ' + (Date.now() - t0) + ' ms');
-        return esActual(n) ? datos : parada;
+      return pedirJsonp(url).then(function (datos) {
+        if (datos && datos.error) throw errorDeezer(datos);
+        var lista = datos && datos.data;
+        if (!Array.isArray(lista)) { var e = new Error('respuesta sin data'); e.name = 'FormatoError'; throw e; }
+        anotar('«' + texto + '» ' + intentos[k] + ': bien, ' + lista.length + ' resultados · ' + (Date.now() - t0) + ' ms');
+        return esActual(n) ? lista : parada;
       }).catch(function (err) {
         if (err === parada) return parada;
-        anotar('«' + texto + '» ' + intento.nombre + ': ' + (err && err.name) + ': ' + (err && err.message) +
+        anotar('«' + texto + '» ' + intentos[k] + ': ' + (err && err.name) + ': ' + (err && err.message) +
           ' · ' + (Date.now() - t0) + ' ms');
         if (!esActual(n)) return parada;
         if (k + 1 < intentos.length) return probar(k + 1);
@@ -470,6 +501,28 @@
       });
     }
     return probar(0);
+  }
+
+  // Los fragmentos de Deezer caducan en unas horas: antes de que suene
+  // una canción de la lista, se pide su fragmento nuevo
+  function renovarFragmento(c) {
+    var id = String(c.trackId).replace(/^dz/, '');
+    var t0 = Date.now();
+    return pedirJsonp('https://api.deezer.com/track/' + encodeURIComponent(id) + '?output=jsonp', false)
+      .then(function (t) {
+        if (!t || t.error) throw t && t.error ? errorDeezer(t) : new Error('sin datos');
+        if (!t.preview) { var e = new Error('sin fragmento'); e.name = 'FormatoError'; throw e; }
+        c.previewUrl = t.preview;
+        var nueva = desdeDeezer(t);
+        if (nueva.portada) { c.portada = nueva.portada; c.artworkUrl100 = nueva.artworkUrl100; }
+        c.renovada = Date.now();
+        anotar('fragmento ' + c.trackId + ': bien · ' + (Date.now() - t0) + ' ms');
+        return c;
+      }, function (err) {
+        anotar('fragmento ' + c.trackId + ': ' + (err && err.name) + ': ' + (err && err.message) +
+          ' · ' + (Date.now() - t0) + ' ms');
+        throw err;
+      });
   }
 
   function filaCancion(c, i, enLista) {
@@ -540,9 +593,9 @@
     }
     if (cache[clave]) { mostrarResultados(cache[clave]); return; }
     buscando.hidden = false;
-    pedirITunes(texto, n).then(function (datos) {
+    pedirDeezer(texto, n).then(function (datos) {
       buscando.hidden = true;
-      var lista = (datos.results || []).filter(function (c) { return c.previewUrl; }).slice(0, 8);
+      var lista = datos.map(desdeDeezer).filter(function (c) { return c.previewUrl; }).slice(0, 8);
       cache[clave] = lista;
       mostrarResultados(lista);
     }).catch(function () {
@@ -572,6 +625,8 @@
   botonPedir.addEventListener('click', function () {
     if (!actual) return;
     var c = actual, id = String(c.trackId);
+    var esDeezer = /^dz/.test(id);
+    var cuerpo = esDeezer ? { fuente: 'deezer', id: id.slice(2) } : { id: id };
     botonPedir.disabled = true;
     botonPedir.textContent = T('dj.enviando', 'Apuntando…');
 
@@ -587,7 +642,7 @@
       method: 'POST',
       // text/plain: así no hay consulta previa (CORS) con Apps Script
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ id: id }),
+      body: JSON.stringify(cuerpo),
       signal: ac.signal
     }).then(function (r) { return r.json(); }).then(function (res) {
       clearTimeout(reloj);

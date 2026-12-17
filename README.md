@@ -78,7 +78,7 @@ Las carpetas `vip/` e `inglesitos/` solo contienen una página que redirige al i
 
 ## Pídele al DJ
 
-- Las canciones se buscan en iTunes (fragmentos de 30 s) y las peticiones se apuntan en la hoja de Google a través del Apps Script cuya dirección está en `data/config.js` (`urlDJ`). Solo se envía el número de la canción, nunca el nombre de quien la pide.
+- Las canciones se buscan en Deezer (fragmentos de 30 s, por JSONP; con `?debug=dj` se ven los intentos bajo el buscador) y las peticiones se apuntan en la hoja de Google a través del Apps Script cuya dirección está en `data/config.js` (`urlDJ`). Solo se envía el número de la canción, nunca el nombre de quien la pide.
 - Sin `urlDJ` (`urlDJ: ''`) todo funciona menos apuntar la canción: Bimbo dice que se le ha soltado el cable y la lista sale vacía.
 - Si cambias el Apps Script y lo vuelves a implantar como versión nueva, la dirección /exec no cambia. Si creas una implantación nueva, pega la nueva en `urlDJ`.
 - `?fecha=2027-05-22T15:00` muestra el botón «Pedir una canción» arriba; desde el domingo 23 (`?fecha=2027-05-23`) se oculta el buscador y queda la lista «Lo que pedisteis».
