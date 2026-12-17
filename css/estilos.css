@@ -1648,6 +1648,21 @@ html.sin-sobre .sobre {
   margin: 1rem auto 0;
 }
 
+/* "BUSCANDO…" mientras llega la respuesta de iTunes */
+.dj__buscando {
+  margin-top: 0.75rem;
+  text-align: center;
+  animation: dj-parpadeo 1.2s ease-in-out infinite;
+}
+
+@keyframes dj-parpadeo {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dj__buscando { animation: none; }
+}
+
 /* Desplegable "Ya han pedido" */
 .dj__lista {
   margin-top: 2rem;

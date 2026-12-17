@@ -139,6 +139,7 @@ window.TEXTOS_SPANGLISH = {
   'dj.bimbo2': 'Nobody knows who asks for what. So the reggaeton at 3 a.m. no tendrá culpable.',
   'dj.despues': 'This is what played. Or what should have.',
   'dj.placeholder': 'Search a song or an artist',
+  'dj.buscando': 'Searching…',
   'dj.pedir': 'Ask the DJ',
   'dj.enviando': 'Sending…',
   'dj.pedida': 'Requested!',

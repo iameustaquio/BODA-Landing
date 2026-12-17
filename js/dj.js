@@ -360,8 +360,17 @@
      --------------------------------------------------------------- */
   var resultados = [];
   var controlador = null, espera = null;
+  var busquedaActual = 0;     // cada búsqueda lleva un número; solo vale la última
+  var cache = {};             // resultados ya buscados, por texto
+  var buscando = $('dj-buscando');
+  buscando.textContent = T('dj.buscando', 'Buscando…');
 
-  function pedirITunes(texto) {
+  function esActual(n) { return n === busquedaActual; }
+
+  // Pide a iTunes (con un reintento) solo si la búsqueda n sigue siendo
+  // la última. Si deja de serlo, la promesa se queda sin resolver: ni
+  // se reintenta ni se avisa.
+  function pedirITunes(texto, n) {
     var url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(texto) +
       '&media=music&entity=song&limit=8&country=es';
     function intento() {
@@ -374,9 +383,15 @@
         return r.json();
       }, function (err) { clearTimeout(reloj); throw err; });
     }
+    var parada = new Promise(function () {});
     return intento().catch(function (err) {
-      if (err && err.name === 'AbortError' && controlador && controlador.cancelado) throw err;
+      if (!esActual(n)) return parada;
       return intento();   // un reintento
+    }).then(function (datos) {
+      return esActual(n) ? datos : parada;
+    }, function (err) {
+      if (!esActual(n)) return parada;
+      throw err;
     });
   }
 
@@ -414,6 +429,7 @@
     }
     b.addEventListener('click', function () {
       clic();
+      campo.blur();   // cierra el teclado del móvil
       cargar(enLista ? canciones : resultados, i, { pedida: enLista, acercar: true });
     });
     li.appendChild(b);
@@ -426,32 +442,44 @@
     recalcular();
   }
 
+  function mostrarResultados(lista) {
+    resultados = lista;
+    sinResultados.hidden = resultados.length > 0;
+    pintarResultados();
+  }
+
   function buscar() {
     var texto = campo.value.trim();
-    if (controlador) { controlador.cancelado = true; controlador.abort(); }
+    var clave = texto.toLowerCase();
+    var n = ++busquedaActual;
+    if (controlador) { controlador.abort(); controlador = null; }
+    decir('');
+    buscando.hidden = true;
     if (texto.length < 2) {
-      resultados = [];
       sinResultados.hidden = true;
+      resultados = [];
       pintarResultados();
       return;
     }
-    pedirITunes(texto).then(function (datos) {
-      if (texto !== campo.value.trim()) return;
-      resultados = (datos.results || []).filter(function (c) { return c.previewUrl; }).slice(0, 8);
-      sinResultados.hidden = resultados.length > 0;
-      pintarResultados();
-    }).catch(function (err) {
-      if (err && err.name === 'AbortError' && controlador && controlador.cancelado) return;
+    if (cache[clave]) { mostrarResultados(cache[clave]); return; }
+    buscando.hidden = false;
+    pedirITunes(texto, n).then(function (datos) {
+      buscando.hidden = true;
+      var lista = (datos.results || []).filter(function (c) { return c.previewUrl; }).slice(0, 8);
+      cache[clave] = lista;
+      mostrarResultados(lista);
+    }).catch(function () {
+      buscando.hidden = true;
+      sinResultados.hidden = true;
       resultados = [];
       pintarResultados();
-      sinResultados.hidden = true;
       decir(T('dj.error', 'Se me ha enredado el cable de los cascos. Prueba otra vez.'));
     });
   }
 
   campo.addEventListener('input', function () {
     clearTimeout(espera);
-    espera = setTimeout(buscar, 400);
+    espera = setTimeout(buscar, 500);
   });
   campo.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); clearTimeout(espera); buscar(); campo.blur(); }
