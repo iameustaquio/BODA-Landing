@@ -1385,3 +1385,308 @@ html.sin-sobre .sobre {
   height: 100%;
   overflow: visible;
 }
+
+/* -----------------------------------------------------------------
+   PÍDELE AL DJ (ver js/dj.js)
+   Reproductor de CD dibujado a línea, buscador y lista de peticiones.
+   ----------------------------------------------------------------- */
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.dj__filtros {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* El reproductor */
+.cd {
+  position: relative;
+  width: min(78vw, 20rem);
+  margin: 2.25rem auto 0;
+}
+
+.cd__dibujo {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.cd__linea,
+.cd__surco,
+.cd__brillo,
+.cd__tecla,
+.cd__icono,
+.cd__cuerpo,
+.cd__disco,
+.cd__agujero,
+.cd__eje {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cd__cuerpo { fill: #EFE3CF; }                 /* crema algo más cálido */
+.cd__disco  { fill: var(--papel); stroke-width: 1.4; }
+.cd__surco  { stroke-width: 0.7; opacity: 0.35; }
+.cd__brillo { stroke-width: 1.2; opacity: 0.4; }
+.cd__agujero { fill: #EFE3CF; stroke-width: 1.4; }
+.cd__eje    { fill: var(--tinta); stroke-width: 1; }
+.cd__tecla  { stroke-width: 1.4; }
+.cd__icono  { fill: var(--tinta); stroke-width: 1.3; }
+
+.cd__giro {
+  transform-box: view-box;
+  transform-origin: 160px 124px;     /* el eje del disco */
+}
+
+.cd__mov {
+  transform-box: view-box;
+  transform-origin: 160px 124px;
+}
+
+.cd__boton {
+  transition: transform 0.06s;
+}
+
+/* El botón "se hunde" 1 px al pulsarlo */
+.cd__boton--abajo .cd__tecla,
+.cd__boton--abajo .cd__icono {
+  transform: translateY(1px);
+}
+
+.cd__rotulo {
+  fill: var(--tinta);
+  font-family: var(--f-caps);
+  font-weight: 500;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+}
+
+.cd__rotulo--peque {
+  font-size: 6.5px;
+}
+
+.cd__lcd {
+  fill: var(--tinta);
+  font-family: var(--f-caps);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+/* Zonas táctiles de 44 × 44 px encima de los botones dibujados */
+.cd__tocar {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cd__tocar:focus-visible {
+  outline: 1px solid var(--tinta);
+  outline-offset: -4px;
+}
+
+/* La canción cargada y el botón de pedir */
+.dj__cancion {
+  margin: 1.25rem 0 0;
+}
+
+.dj__titulo {
+  display: block;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.dj__artista {
+  margin-top: 0.3rem;
+}
+
+.dj__pedir {
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.dj__pedir .boton:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.dj__mensaje {
+  margin: 0.75rem auto 0;
+}
+
+.dj__mensaje:empty {
+  display: none;
+}
+
+/* El buscador: solo una línea a mano debajo, sin caja */
+.dj__buscador {
+  margin-top: 2rem;
+}
+
+.dj__campo {
+  display: block;
+  position: relative;
+}
+
+.dj__campo::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.6c22-1.6 41 .9 63.4-.4 23-1.4 41.6-1.9 66.1.3 22.3 2 44.7-.9 67.5-1.2' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.6c22-1.6 41 .9 63.4-.4 23-1.4 41.6-1.9 66.1.3 22.3 2 44.7-.9 67.5-1.2' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  pointer-events: none;
+}
+
+.dj__campo input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.25rem 0.6rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--tinta);
+  font-family: var(--f-texto);
+  font-size: max(1.1rem, 16px);     /* 16 px o más: el iPhone no hace zoom */
+  text-align: center;
+  -webkit-appearance: none;
+          appearance: none;
+}
+
+.dj__campo input::placeholder {
+  color: var(--tinta);
+  opacity: 0.55;
+}
+
+.dj__campo input:focus {
+  outline: none;
+}
+
+.dj__campo input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* Filas de canciones (resultados y lista de pedidas) */
+.dj__resultados,
+.dj__pedidas {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.dj__fila {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.45rem 0;
+  border: 0;
+  border-bottom: 1px solid rgba(168, 35, 28, 0.2);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dj__fila img {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  filter: url(#dj-duotono);
+}
+
+.dj__fila-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dj__fila-titulo {
+  display: block;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.dj__fila .etiqueta {
+  margin-top: 0.15rem;
+  font-size: 0.7rem;
+}
+
+.dj__veces {
+  flex: none;
+  font-size: 0.95rem;
+}
+
+.dj__aviso {
+  margin: 1rem auto 0;
+}
+
+/* Desplegable "Ya han pedido" */
+.dj__lista {
+  margin-top: 2rem;
+}
+
+.dj__lista summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.dj__lista summary::-webkit-details-marker {
+  display: none;
+}
+
+.dj__flecha {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s ease;
+}
+
+.dj__lista[open] .dj__flecha {
+  transform: rotate(180deg);
+}
+
+.dj__pedidas {
+  max-height: 22rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dj__flecha { transition: none; }
+}

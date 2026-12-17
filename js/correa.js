@@ -289,12 +289,13 @@
 
     // Cruces: siempre entre secciones y, como mucho uno por sección,
     // en un hueco libre grande dentro de ella (ni en la portada ni en
-    // EL PLAN, donde la correa hace de línea del tiempo)
+    // EL PLAN, donde la correa hace de línea del tiempo, ni en el DJ,
+    // que cambia de alto al buscar y al abrir la lista)
     var iPlan = secciones.findIndex(function (s) { return s.id === 'programa'; });
     var cruces = [];
     for (var i = 0; i < secciones.length; i++) {
       var id = secciones[i].id;
-      if (i > 0 && id !== 'programa') {
+      if (i > 0 && id !== 'programa' && id !== 'musica') {
         var hi = huecoInterior(secciones[i], 64);
         if (hi) { hi.seccion = i; cruces.push(hi); }
       }

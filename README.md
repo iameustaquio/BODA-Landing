@@ -23,6 +23,9 @@ fotos/              → dirección del QR de las mesas (sin sobre, directa a las
 js/sobre.js         → el sobre de entrada (lacre, solapa, tarjeta)
 js/dia.js           → modo «hoy es el día» según la fecha en España
 js/bimbo.js         → rascar a Bimbo (portada) y lanzar la pelota (cierre)
+js/dj.js            → «Pídele al DJ»: reproductor de CD, buscador y peticiones
+data/config.js      → la dirección (/exec) del Apps Script de la hoja del DJ (urlDJ)
+dj/                 → dirección del QR del DJ (sin sobre, directa a la sección)
 ```
 
 ## Cómo verla en tu ordenador
@@ -72,6 +75,13 @@ Las carpetas `vip/` e `inglesitos/` solo contienen una página que redirige al i
 - `?fecha=2027-05-22T15:00` hace que la web se comporte como si fuera ese momento (hora de España). Se combina con el código: `?i=K7M2QX&fecha=2027-05-21T20:00`.
 - `?sobre=no` abre la invitación sin el sobre (lo usa `/fotos`).
 - Si dejas `img/deco/lacre.png`, se usa como lacre en lugar del dibujado.
+
+## Pídele al DJ
+
+- Las canciones se buscan en iTunes (fragmentos de 30 s) y las peticiones se apuntan en la hoja de Google a través del Apps Script cuya dirección está en `data/config.js` (`urlDJ`). Solo se envía el número de la canción, nunca el nombre de quien la pide.
+- Sin `urlDJ` (`urlDJ: ''`) todo funciona menos apuntar la canción: Bimbo dice que se le ha soltado el cable y la lista sale vacía.
+- Si cambias el Apps Script y lo vuelves a implantar como versión nueva, la dirección /exec no cambia. Si creas una implantación nueva, pega la nueva en `urlDJ`.
+- `?fecha=2027-05-22T15:00` muestra el botón «Pedir una canción» arriba; desde el domingo 23 (`?fecha=2027-05-23`) se oculta el buscador y queda la lista «Lo que pedisteis».
 
 ## Ilustraciones por capas y extras (se usan solas en cuanto existan)
 

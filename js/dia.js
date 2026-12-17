@@ -71,7 +71,11 @@
     var sabado = fase === 'sabado' ? momentoDelSabado(m.minutos) : null;
     var estado = fase + (sabado ? '-' + sabado.clave : '');
     if (estado === anterior) return;
+    var cambiaFase = anterior && anterior.split('-')[0] !== fase;
     anterior = estado;
+    // Para otras partes (p. ej. js/dj.js): en qué fase estamos
+    window.FASE_DIA = fase;
+    if (cambiaFase) document.dispatchEvent(new CustomEvent('dia:cambio'));
 
     mostrar('hoy-viernes', fase === 'viernes' && invitado.preboda === true);
     mostrar('cuenta-atras', fase === 'antes' || fase === 'viernes');

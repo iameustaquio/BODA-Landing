@@ -41,14 +41,16 @@
   <link rel="preload" href="fonts/homemade-apple.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/deco/papel.webp" as="image" type="image/webp">
 
-  <!-- ?v=17: número de versión. Súbelo cada vez que cambies el CSS o el JS
+  <!-- ?v=18: número de versión. Súbelo cada vez que cambies el CSS o el JS
        para que los móviles no usen la copia vieja guardada en caché -->
-  <link rel="stylesheet" href="css/estilos.css?v=17">
+  <link rel="stylesheet" href="css/estilos.css?v=18">
 
   <!-- Versión del invitado (?i=CODIGO) e idioma: se decide aquí, antes de
        pintar nada, para que la versión spanglish no parpadee en español -->
-  <script src="data/invitados.js?v=17"></script>
-  <script src="js/idioma.js?v=17"></script>
+  <script src="data/invitados.js?v=18"></script>
+  <!-- Ajustes (p. ej. la dirección del Apps Script del DJ) -->
+  <script src="data/config.js?v=18"></script>
+  <script src="js/idioma.js?v=18"></script>
 </head>
 <body>
   <!-- ============================================================
@@ -79,7 +81,7 @@
     <p class="sobre__ayuda etiqueta" data-t="sobre.ayuda">Toca el lacre para abrir</p>
   </div>
   <noscript><style>#sobre { display: none; } html { overflow: auto !important; }</style></noscript>
-  <script src="js/sobre.js?v=17"></script>
+  <script src="js/sobre.js?v=18"></script>
 
 
   <main>
@@ -193,6 +195,7 @@
         </p>
         <p class="botones anima">
           <a href="#" class="boton boton--grande" data-accion="subir-fotos" data-t="boton.fotos">Subir mis fotos</a>
+          <a href="#musica" class="boton boton--grande" data-t="boton.cancion">Pedir una canción</a>
         </p>
       </div>
     </section>
@@ -337,6 +340,67 @@
     </section>
 
     <!-- ============================================================
+         8b. PÍDELE AL DJ (ver js/dj.js)
+         Reproductor de CD dibujado, buscador de canciones (iTunes) y
+         peticiones anónimas que se guardan en la hoja de Google
+         (la dirección va en data/config.js → urlDJ).
+         ============================================================ -->
+    <section id="musica" class="seccion seccion--centro">
+      <div class="contenido">
+        <h2 class="titulo"><span class="mano">Pídele al</span> <span class="caps">DJ</span></h2>
+        <p class="etiqueta subtitulo anima" data-t="dj.sub" hidden></p>
+        <div class="bimbo anima" id="dj-intro">
+          <p data-t="dj.bimbo1">El DJ soy yo. Bueno, el DJ es otro, pero las peticiones me las paso yo. Busca tu canción, escúchala y pídemela.</p>
+          <p data-t="dj.bimbo2">Nadie sabe quién pide qué. Así que el reguetón de las 3 de la mañana no tendrá culpable.</p>
+        </div>
+        <p class="bimbo anima" id="dj-despues" hidden><span data-t="dj.despues">Esto es lo que sonó. O lo que debió sonar.</span></p>
+
+        <!-- El reproductor (lo dibuja js/dj.js) -->
+        <div class="cd anima" id="cd"></div>
+
+        <p class="dj__cancion" id="dj-cancion" hidden>
+          <span class="dj__titulo" id="dj-titulo"></span>
+          <span class="etiqueta dj__artista" id="dj-artista"></span>
+        </p>
+        <p class="botones dj__pedir" id="dj-pedir-fila" hidden>
+          <button type="button" class="boton boton--grande" id="dj-pedir" data-t="dj.pedir">Pedírsela al DJ</button>
+        </p>
+        <p class="bimbo dj__mensaje" id="dj-mensaje" aria-live="polite"></p>
+
+        <div class="dj__buscador anima" id="dj-buscador">
+          <label class="dj__campo">
+            <span class="oculto" data-t="dj.placeholder">Busca una canción o un artista</span>
+            <input type="search" id="dj-busca" placeholder="Busca una canción o un artista"
+                   autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+          </label>
+          <ol class="dj__resultados" id="dj-resultados"></ol>
+          <p class="bimbo dj__aviso" id="dj-sin-resultados" hidden><span data-t="dj.sinresultados">No la encuentro. Prueba con el nombre del artista.</span></p>
+        </div>
+
+        <details class="dj__lista anima" id="dj-lista">
+          <summary class="etiqueta">
+            <span id="dj-lista-titulo">Ya han pedido · 0 canciones</span>
+            <svg class="dj__flecha" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.2 5.6c1.7 1.6 3.2 3.2 4.9 5 1.5-1.9 3-3.5 4.7-5.2"/></svg>
+          </summary>
+          <ol class="dj__pedidas" id="dj-pedidas"></ol>
+          <p class="bimbo dj__aviso" id="dj-vacia" hidden><span data-t="dj.vacia">Todavía nadie ha pedido nada. Estrénalo tú.</span></p>
+        </details>
+
+        <!-- Filtro de duotono (rojo teja sobre crema) para las portadas -->
+        <svg class="dj__filtros" width="0" height="0" aria-hidden="true" focusable="false">
+          <filter id="dj-duotono" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0 0 0 1 0"/>
+            <feComponentTransfer>
+              <feFuncR type="table" tableValues="0.659 0.949"/>
+              <feFuncG type="table" tableValues="0.137 0.910"/>
+              <feFuncB type="table" tableValues="0.110 0.847"/>
+            </feComponentTransfer>
+          </filter>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ============================================================
          9. VESTIMENTA
          ============================================================ -->
     <section id="vestimenta" class="seccion seccion--centro">
@@ -420,10 +484,10 @@
   </main>
 
   <!-- Textos de la versión spanglish (se carga antes que la lógica) -->
-  <script src="data/textos-spanglish.js?v=17"></script>
+  <script src="data/textos-spanglish.js?v=18"></script>
 
   <!-- Modo «hoy es el día» (según la fecha en España) -->
-  <script src="js/dia.js?v=17"></script>
+  <script src="js/dia.js?v=18"></script>
 
   <!-- GSAP 3.12.7 + ScrollTrigger para las animaciones de scroll
        (copiados en js/vendor para no depender de otra web al abrir) -->
@@ -431,12 +495,15 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
 
   <!-- Lógica de la página -->
-  <script src="js/main.js?v=17"></script>
+  <script src="js/main.js?v=18"></script>
 
   <!-- Detalles de Bimbo: rascarle, lanzarle la pelota (y algo más) -->
-  <script src="js/bimbo.js?v=17"></script>
+  <script src="js/bimbo.js?v=18"></script>
+
+  <!-- Pídele al DJ (reproductor, buscador y peticiones) -->
+  <script src="js/dj.js?v=18"></script>
 
   <!-- La correa de Bimbo (se dibuja con el scroll) -->
-  <script src="js/correa.js?v=17"></script>
+  <script src="js/correa.js?v=18"></script>
 </body>
 </html>
