@@ -51,14 +51,6 @@ window.TEXTOS_SPANGLISH = {
   'celebracion.texto': 'They gave us the rooftop terrace just for us. First, picoteo (snacks standing up; there are chairs if your feet get tired), then lunch sitting down and, when nobody can eat any more… <strong>recena</strong>: a second dinner. Yes, Ade, we eat dinner twice. Welcome to Spain.',
   'celebracion.bimbo': "End time: nobody knows. I'm in no hurry.",
 
-  // EL PLAN
-  'plan.1': '«Sí, quiero» at the Town Hall',
-  'plan.2': 'Picoteo on the terrace at El Sigar',
-  'plan.despues': 'After',
-  'plan.3': 'Lunch',
-  'plan.4': 'Recena <span class="bimbo bimbo--en-linea">(the best part, según yo)</span>',
-  'plan.5': 'Until the body says basta',
-
   // VESTIMENTA
   'vestimenta.sub': '(what do I wear?)',
   'vestimenta.bimbo': 'No dress code. I go naked and nobody complains.',
@@ -122,16 +114,6 @@ window.TEXTOS_SPANGLISH = {
   'gracias.titulo': 'Thank you!',
   'gracias.texto': 'Thank you for coming, for dancing and for staying until the end.',
   'gracias.bimbo': "Done. They got married. And I didn't get in. At least upload the photos, que quiero verlas.",
-
-  // DETALLES DE BIMBO
-  'portada.rascame': 'scratch me a little',
-  'pelota.lanzame': 'throw it!',
-  'pelota.cuenta': 'Balls thrown:',
-  'pelota.c1': 'Another one!',
-  'pelota.c3': "You're good at this.",
-  'pelota.c5': 'Ok, now I want to get married too.',
-  'pelota.c10': 'See you on the 22nd to keep playing.',
-  'pelota.c20': "Don't you have anything to do?",
 
   // PÍDELE AL DJ
   'dj.sub': '(ask the DJ)',

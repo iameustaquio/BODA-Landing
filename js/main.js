@@ -1,12 +1,14 @@
 /* =================================================================
    Invitación de boda · lógica de la página
    1. Invitado personalizado (?i=CODIGO)
-   2. Ilustraciones (PNG definitivo o hueco provisional)
+   2. Ilustraciones (WebP con PNG de respaldo; ocultas si no existen)
    3. Aparición de cada sección (la lanza la correa, ver js/correa.js)
    4. Cuenta atrás
    5. Añadir al calendario (.ics y Google Calendar)
    6. Copiar el código del hotel
    7. Botones pendientes (subir fotos, fase 6)
+   8. Enlaces a una sección
+   9. Datos: apilar si una palabra no cabe
    ================================================================= */
 
 (function () {
@@ -37,30 +39,36 @@
   /* ---------------------------------------------------------------
      2. ILUSTRACIONES
      Cada <figure class="ilustracion" data-archivo="img/bimbo/xx.png">
-     intenta cargar su imagen. Si existe, se muestra; si no, aparece
-     el recuadro provisional con el nombre del archivo esperado.
+     carga su imagen con <picture>: primero la versión WebP (más
+     ligera, mismo nombre con .webp) y el PNG de respaldo. Si el WebP
+     no existe pero el PNG sí, se usa el PNG. Si no existe ninguno,
+     la figura se oculta: nunca se ve un hueco provisional.
      Así basta con dejar los PNG en la carpeta para que se vean solos.
+     Las de SIN_WEBP usan solo el PNG: la de fotos, y la de la fiesta,
+     cuyo WebP pesaba más que el PNG.
      Todas se cargan en diferido (loading="lazy": solo cuando el
      invitado se acerca a ellas), salvo la de la portada.
      --------------------------------------------------------------- */
   var figuras = document.querySelectorAll('.ilustracion[data-archivo]');
+  var SIN_WEBP = ['img/bimbo/11-fotos.png', 'img/bimbo/07-sigar.png'];
 
   figuras.forEach(function (figura, n) {
     var archivo = figura.getAttribute('data-archivo');
     var esPortada = n === 0;
+    var conWebp = SIN_WEBP.indexOf(archivo) < 0 && /\.png$/i.test(archivo);
 
-    // Hueco provisional (visible mientras no haya imagen)
-    var hueco = document.createElement('div');
-    hueco.className = 'ilustracion__hueco';
-    // (el espacio invisible tras cada / permite partir la línea por ahí)
-    hueco.textContent = archivo.replace(/\//g, '/\u200B');
-    figura.appendChild(hueco);
-
-    // Imagen definitiva: invisible encima del hueco hasta que carga
     var imagen = document.createElement('img');
     imagen.alt = '';           // decorativa: Bimbo ilustrado
     imagen.decoding = 'async';
     imagen.className = 'cargando';
+    // Medidas conocidas (data-ancho / data-alto): la imagen reserva su
+    // sitio desde el principio y la página no salta al cargar
+    var ancho = figura.getAttribute('data-ancho'), alto = figura.getAttribute('data-alto');
+    if (ancho && alto) {
+      imagen.width = +ancho;
+      imagen.height = +alto;
+      imagen.classList.add('con-medidas');
+    }
     if (esPortada) {
       imagen.loading = 'eager';
       imagen.setAttribute('fetchpriority', 'high');
@@ -71,17 +79,36 @@
       // Las de las secciones (no la portada) se "dibujan" con el scroll
       if (!esPortada) dibujarAlHacerScroll(figura, imagen, n);
       imagen.classList.remove('cargando');
-      if (hueco.parentNode) figura.removeChild(hueco);
       // La altura de la sección cambia: recalculamos la correa
       if (window.recalcularCorrea) window.recalcularCorrea();
     };
     imagen.onerror = function () {
-      // Aún no existe el PNG: nos quedamos con el hueco
-      if (imagen.parentNode) figura.removeChild(imagen);
+      // Falla el WebP: probamos con el PNG; si tampoco está, fuera
+      var fuente = figura.querySelector('source');
+      if (fuente) {
+        fuente.parentNode.removeChild(fuente);
+        imagen.removeAttribute('src');
+        imagen.src = archivo;
+        return;
+      }
+      figura.hidden = true;
+      if (window.recalcularCorrea) window.recalcularCorrea();
     };
+
     // Primero al documento y después la dirección: si no, el navegador
     // la descargaría al momento sin respetar la carga diferida
-    figura.appendChild(imagen);
+    var marco = imagen;
+    if (conWebp) {
+      marco = document.createElement('picture');
+      var fuenteWebp = document.createElement('source');
+      fuenteWebp.type = 'image/webp';
+      marco.appendChild(fuenteWebp);
+      marco.appendChild(imagen);
+      figura.appendChild(marco);
+      fuenteWebp.srcset = archivo.replace(/\.png$/i, '.webp');
+    } else {
+      figura.appendChild(imagen);
+    }
     imagen.src = archivo;
   });
 
@@ -278,11 +305,9 @@
     }
     ilustraciones.forEach(function (ilustracion) {
       // La de la portada aparece con un fundido; las demás se "dibujan"
-      // con el scroll (2b) y aquí solo aparece su hueco provisional
-      var objetivo = ilustracion.closest('#portada') ? ilustracion :
-        ilustracion.querySelector('.ilustracion__hueco');
-      if (!objetivo) return;
-      tl.from(objetivo, {
+      // con el scroll (2b)
+      if (!ilustracion.closest('#portada')) return;
+      tl.from(ilustracion, {
         opacity: 0, y: 14, rotation: -2.5, duration: 1, ease: 'power2.out'
       }, 0.15);
     });
@@ -581,13 +606,17 @@ function mostrarAvisoWhatsApp(aviso) {
     });
   });
 
-  // Tocar fuera o pulsar Escape cierra el desplegable
-  document.addEventListener('click', function (evento) {
+  // Tocar fuera (también con el dedo) o pulsar Escape cierra el desplegable
+  function fuera(evento) {
     if (!evento.target.closest('.calendario')) cerrarTodos();
-  });
+  }
+  document.addEventListener('click', fuera);
+  document.addEventListener('touchstart', fuera, { passive: true });
   document.addEventListener('keydown', function (evento) {
     if (evento.key === 'Escape') cerrarTodos();
   });
+  // …y también al hacer scroll
+  window.addEventListener('scroll', function () { cerrarTodos(); }, { passive: true });
 })();
 
 /* ---------------------------------------------------------------
@@ -684,3 +713,55 @@ function mostrarAvisoWhatsApp(aviso) {
     if (destino && !destino.hidden) destino.scrollIntoView();
   });
 })();
+
+/* ---------------------------------------------------------------
+   9. DATOS (fecha | lugar): si una palabra del lugar no cabe entera
+   en su columna (p. ej. «AYUNTAMIENTO» con la letra del móvil muy
+   grande), los datos se apilan en vez de partir la palabra.
+   --------------------------------------------------------------- */
+(function () {
+  var bloques = document.querySelectorAll('.datos');
+  if (!bloques.length) return;
+
+  function cabe(bloque) {
+    var col = bloque.querySelectorAll('.datos__col')[1];
+    if (!col) return true;
+    var hueco = col.clientWidth - parseFloat(getComputedStyle(col).paddingLeft);
+    var cabeTodo = true;
+    col.querySelectorAll('.caps, .datos__dir').forEach(function (el) {
+      var prueba = document.createElement('span');
+      prueba.className = el.className;
+      prueba.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+      el.parentNode.appendChild(prueba);
+      el.textContent.split(/\s+/).forEach(function (palabra) {
+        prueba.textContent = palabra;
+        if (prueba.getBoundingClientRect().width > hueco + 0.5) cabeTodo = false;
+      });
+      el.parentNode.removeChild(prueba);
+    });
+    return cabeTodo;
+  }
+
+  function revisar() {
+    bloques.forEach(function (bloque) {
+      if (!bloque.offsetParent) return;
+      var antes = bloque.classList.contains('datos--apilado');
+      bloque.classList.remove('datos--apilado');
+      if (!cabe(bloque)) bloque.classList.add('datos--apilado');
+      if (antes !== bloque.classList.contains('datos--apilado') && window.recalcularCorrea) {
+        window.recalcularCorrea();
+      }
+    });
+  }
+
+  revisar();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(revisar);
+  var anchoAntes = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === anchoAntes) return;
+    anchoAntes = window.innerWidth;
+    revisar();
+  });
+  document.addEventListener('dia:cambio', revisar);
+})();
+

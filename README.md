@@ -22,7 +22,7 @@ vip/, inglesitos/   → direcciones bonitas que redirigen a cada versión
 fotos/              → dirección del QR de las mesas (sin sobre, directa a las fotos)
 js/sobre.js         → el sobre de entrada (lacre, solapa, tarjeta)
 js/dia.js           → modo «hoy es el día» según la fecha en España
-js/bimbo.js         → rascar a Bimbo (portada) y lanzar la pelota (cierre)
+js/bimbo.js         → un detalle escondido
 js/dj.js            → «Pídele al DJ»: reproductor de CD, buscador y peticiones
 data/config.js      → la dirección (/exec) del Apps Script de la hoja del DJ (urlDJ)
 dj/                 → dirección del QR del DJ (sin sobre, directa a la sección)
@@ -51,14 +51,15 @@ al principio de `css/estilos.css`:
 
 ## Ilustraciones
 
-Las de las secciones (02 a 12) se «dibujan» solas al hacer scroll (una máscara con un garabato a mano, en `js/main.js`, apartado 2b). La de la portada se descubre con el sobre.
+Las de las secciones se «dibujan» solas al hacer scroll (una máscara con un garabato a mano, en `js/main.js`, apartado 2b). La de la portada se descubre con el sobre.
 
-Deja tus PNG (fondo transparente, **máximo 1000 px de ancho** para que la web
-cargue rápido en el móvil) en `img/bimbo/` con estos nombres y aparecerán solos
-en lugar de los recuadros provisionales:
+Deja tus PNG (fondo transparente, **máximo 1000 px de ancho**) en `img/bimbo/` con estos nombres y aparecerán solos. Mientras un archivo no exista, su figura no se ve (nunca sale un hueco):
 
 01-portada · 02-beso-de-tres · 03-cuenta-atras · 04-preboda · 05-ayuntamiento · 06-taxi ·
-07-sigar · 08-recena · 09-abanico · 10-hotel · 11-fotos · 12-cierre
+07-sigar · 09-abanico · 10-hotel · 13-dj (Bimbo con cascos, en el DJ) · 11-fotos · 12-cierre
+
+- **WebP:** junto a cada PNG hay una copia `.webp` (calidad ~80, máx. 1000 px) que es la que se usa; el PNG queda de respaldo. Si añades un PNG nuevo sin su `.webp`, se usa el PNG. La de fotos y la de la fiesta (su WebP pesaba más) van solo en PNG (lista `SIN_WEBP` en `js/main.js`).
+- **Medidas:** cada figura lleva `data-ancho` y `data-alto` (las del PNG) para reservar su sitio mientras carga. Si cambias una ilustración por otra de distinta proporción, actualízalos.
 
 ## Las 3 versiones (enlaces)
 
@@ -83,8 +84,6 @@ Las carpetas `vip/` e `inglesitos/` solo contienen una página que redirige al i
 - Si cambias el Apps Script y lo vuelves a implantar como versión nueva, la dirección /exec no cambia. Si creas una implantación nueva, pega la nueva en `urlDJ`.
 - `?fecha=2027-05-22T15:00` muestra el botón «Pedir una canción» arriba; desde el domingo 23 (`?fecha=2027-05-23`) se oculta el buscador y queda la lista «Lo que pedisteis».
 
-## Ilustraciones por capas y extras (se usan solas en cuanto existan)
+## Extras (se usan solos en cuanto existan)
 
-- `img/bimbo/01-portada-sin-cola.png`, `01-portada-feliz.png`, `01-portada-cola.png` → Bimbo se rasca: cara feliz y cola que se mueve. Mismo tamaño de lienzo las tres. El punto de giro de la cola se ajusta con `--cola-giro-x` / `--cola-giro-y` al principio de `css/estilos.css`.
-- `img/bimbo/12-cierre.png` (Bimbo corriendo tras la pelota, mirando a la derecha; es también la ilustración del cierre) y `img/bimbo/12-cierre-vuelta.png` (volviendo con la pelota en la boca, mirando a la izquierda). Mientras no exista `12-cierre.png`, al lanzar solo vuela la pelota y vuelve rebotando.
-- `img/deco/pelota.png` y `img/deco/lacre.png`.
+- `img/deco/lacre.png` → el lacre del sobre.

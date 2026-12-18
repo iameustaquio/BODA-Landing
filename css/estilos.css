@@ -66,11 +66,6 @@
   --correa-collar-x: 0.47;
   --correa-collar-y: 0.55;
 
-  /* Punto de giro de la cola de Bimbo en la portada (cuando esté por
-     capas: img/bimbo/01-portada-cola.png), en % del dibujo */
-  --cola-giro-x: 72%;
-  --cola-giro-y: 70%;
-
   /* Retícula */
   --margen: 1.75rem;            /* margen lateral mínimo en móvil */
   --ancho-max: 36rem;        /* ancho cómodo de lectura en ordenador */
@@ -242,14 +237,6 @@ main {
 /* En la preboda: crema sobre el vino */
 .correa__fuera.correa--crema  { stroke: var(--papel); }
 .correa__dentro.correa--crema { stroke: var(--vino); }
-
-/* Anillas de EL PLAN: cada hora queda colgada de la correa */
-.correa__anilla {
-  fill: var(--papel);
-  stroke: var(--tinta);
-  stroke-width: 1.5;
-  transition: opacity 0.3s ease;
-}
 
 /* -----------------------------------------------------------------
    5. TÍTULOS: manuscrita + MAYÚSCULAS
@@ -477,7 +464,7 @@ main {
    ----------------------------------------------------------------- */
 .datos {
   display: grid;
-  grid-template-columns: fit-content(42%) minmax(0, 1fr);  /* la 1.ª columna nunca pasa del 42 % */
+  grid-template-columns: max-content minmax(0, 1fr);  /* la 1.ª columna, a su medida (la fecha no se parte) */
   margin: 1.75rem 0 1.5rem;
   text-align: left;
 }
@@ -497,11 +484,11 @@ main {
 }
 
 .datos__col:first-child {
-  padding-right: 1.125rem;
+  padding-right: 0.875rem;
 }
 
 .datos__col + .datos__col {
-  padding-left: 1.125rem;
+  padding-left: 0.875rem;
   border-left: 1px solid currentColor;
 }
 
@@ -516,8 +503,15 @@ main {
   font-size: min(10.5vw, 2.375rem);
 }
 
+/* Fechas como «SÁBADO 22 DE MAYO» en una sola línea (algo más
+   juntas, para que al lado quepa «AYUNTAMIENTO» sin partirse) */
+.datos__col:first-child .etiqueta {
+  white-space: nowrap;
+  letter-spacing: 0.07em;
+}
+
 .datos__col + .datos__col .caps {
-  font-size: min(4.8vw, 1.1875rem);
+  font-size: min(4.2vw, 1.1875rem);
   line-height: 1.05;
 }
 
@@ -544,6 +538,23 @@ main {
     border-left: none;
     border-top: 1px solid currentColor;
   }
+}
+
+/* Lo mismo si una palabra del lugar no cabe entera al lado de la fecha
+   (lo decide js/main.js, apartado 9) */
+.datos.datos--apilado {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.datos--apilado .datos__col:first-child {
+  padding-right: 0;
+}
+
+.datos--apilado .datos__col + .datos__col {
+  margin-top: 0.875rem;
+  padding: 0.875rem 0 0;
+  border-left: none;
+  border-top: 1px solid currentColor;
 }
 
 /* -----------------------------------------------------------------
@@ -583,37 +594,6 @@ main {
 }
 
 /* -----------------------------------------------------------------
-   9. PROGRAMA (lista simple; la línea del tiempo llega en la fase 4)
-   ----------------------------------------------------------------- */
-.programa {
-  list-style: none;
-  margin: 1.5rem 0 0;
-  padding: 0;
-}
-
-.programa li {
-  display: grid;
-  grid-template-columns: 6.4rem 1fr;
-  align-items: baseline;
-  gap: 0.875rem;
-  padding: 0.875rem 0;
-  border-bottom: 1px solid rgba(168, 35, 28, 0.25);
-}
-
-.programa li:first-child {
-  border-top: 1px solid rgba(168, 35, 28, 0.25);
-}
-
-.programa .caps {
-  font-size: 1.125rem;
-}
-
-.programa__que {
-  line-height: 1.3;
-}
-
-
-/* -----------------------------------------------------------------
    10. CÓDIGO DEL HOTEL: solo texto con un subrayado fino
    ----------------------------------------------------------------- */
 .codigo {
@@ -643,9 +623,8 @@ main {
 
 .codigo__ayuda {
   display: block;
-  font-style: italic;
-  font-size: 0.875rem;
-  opacity: 0.8;
+  font-size: 14px;
+  opacity: 1;          /* tinta plena: se lee bien */
 }
 
 /* -----------------------------------------------------------------
@@ -770,8 +749,8 @@ button.boton {
 
 /* -----------------------------------------------------------------
    12. ILUSTRACIONES
-   Cada <figure class="ilustracion" data-archivo="..."> intenta cargar
-   su PNG. Mientras no exista, se ve un hueco discreto con el nombre.
+   Cada <figure class="ilustracion" data-archivo="..."> carga su
+   WebP (o PNG). Si no existe, la figura se oculta (ver js/main.js).
    ----------------------------------------------------------------- */
 .ilustracion {
   margin: 2.25rem 0;
@@ -787,8 +766,8 @@ button.boton {
   position: relative;
 }
 
-/* Mientras carga (o si aún no existe), la imagen queda invisible encima
-   del hueco provisional; al cargar ocupa su sitio */
+/* Mientras carga, la imagen queda invisible y sin ocupar sitio; al
+   cargar ocupa su sitio */
 .ilustracion img {
   display: block;
   width: 100%;
@@ -800,6 +779,12 @@ button.boton {
   inset: 0;
   height: 100%;
   opacity: 0;
+}
+
+/* Si se conocen sus medidas, ocupa ya su sitio (invisible) mientras carga */
+.ilustracion img.cargando.con-medidas {
+  position: static;
+  height: auto;
 }
 
 /* Aviso discreto para el navegador de WhatsApp */
@@ -814,29 +799,6 @@ button.boton {
 
 .aviso[hidden] {
   display: none;
-}
-
-.ilustracion__hueco {
-  aspect-ratio: 4 / 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  border: 1px solid rgba(168, 35, 28, 0.3);
-  font-family: var(--f-caps);
-  font-weight: 500;
-  font-size: 0.6875rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-align: center;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-  opacity: 0.7;
-}
-
-/* En la preboda, el hueco en blanco roto */
-.seccion--invertida .ilustracion__hueco {
-  border-color: rgba(246, 242, 234, 0.3);
 }
 
 #portada .ilustracion {
@@ -1140,151 +1102,6 @@ html.sin-sobre .sobre {
 
 @media (prefers-reduced-motion: reduce) {
   .agenda__fila--ahora .etiqueta::before { animation: none; }
-}
-
-/* -----------------------------------------------------------------
-   RASCAR A BIMBO (portada, ver js/bimbo.js)
-   ----------------------------------------------------------------- */
-.rascame {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 0.25rem;
-  margin: 0.4rem 0 0;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
-  pointer-events: none;
-}
-
-.rascame--visible {
-  opacity: 1;
-  transform: none;
-}
-
-.rascame__flecha {
-  width: 1.6rem;
-  height: 1.7rem;
-  margin-bottom: 0.55rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.rascame .bimbo--en-linea {
-  margin: 0;               /* sin márgenes automáticos: junto a la flecha */
-  font-size: 1rem;
-}
-
-/* Bimbo por capas: normal / feliz / cola */
-.capas {
-  position: relative;
-}
-
-.capa {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.capa--feliz,
-.capa--cola {
-  position: absolute;
-  inset: 0;
-}
-
-.capa--feliz { visibility: hidden; }
-.capa--cola  { transform-origin: var(--cola-giro-x) var(--cola-giro-y); }
-
-.rascando .capa--feliz  { visibility: visible; }
-.rascando .capa--normal { visibility: hidden; }
-.rascando .capa--cola   { animation: cola-contenta 0.125s ease-in-out infinite alternate; }
-
-@keyframes cola-contenta {
-  from { transform: rotate(-18deg); }
-  to   { transform: rotate(18deg); }
-}
-
-/* Mientras no estén las capas: un balanceo suave de todo el dibujo */
-.ilustracion.rascando:not(.ilustracion--capas) {
-  animation: balanceo 0.22s ease-in-out infinite alternate;
-}
-
-@keyframes balanceo {
-  from { transform: rotate(-2.5deg); }
-  to   { transform: rotate(2.5deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rascando .capa--cola,
-  .ilustracion.rascando:not(.ilustracion--capas) { animation: none; }
-}
-
-/* -----------------------------------------------------------------
-   LANZAR LA PELOTA (cierre, ver js/bimbo.js)
-   ----------------------------------------------------------------- */
-.pelota-juego {
-  margin: -0.75rem 0 2rem;
-}
-
-.pelota-juego__fila {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0;
-}
-
-.pelota {
-  position: relative;
-  z-index: 6;
-  width: 3.25rem;
-  height: 3.25rem;
-  padding: 0.25rem;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.pelota svg,
-.pelota img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.pelota__borde,
-.pelota__costura {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-}
-
-.pelota-juego__lanzame {
-  margin: 0;
-  font-size: 1rem;
-  transform: rotate(-4deg);
-}
-
-.pelota-juego__cuenta {
-  margin: 0.5rem 0 0;
-}
-
-.pelota-juego__bimbo {
-  margin: 0.75rem auto 0;
-}
-
-.bimbo-corre {
-  position: fixed;
-  left: 0;
-  z-index: 50;
-  height: auto;
-  pointer-events: none;
 }
 
 /* -----------------------------------------------------------------

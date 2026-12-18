@@ -13,8 +13,6 @@
      secciones, y también en algún hueco grande dentro de una sección.
    - Termina justo a la izquierda de "Firmado:" (<span id="firmado">)
      en el asa: un lazo cerrado, como el final de una correa de verdad.
-   - En EL PLAN baja por la izquierda de la lista y cada hora queda
-     colgada de una anilla: hace de línea del tiempo.
    - En cada fotograma solo cambia el stroke-dashoffset (va fluido).
 
    AJUSTE DEL PUNTO DE INICIO EN EL COLLAR
@@ -71,11 +69,8 @@
   grupoPreboda.appendChild(trazos[2]);
   grupoPreboda.appendChild(trazos[3]);
 
-  var grupoAnillas = document.createElementNS(NS, 'g');
-
   svg.appendChild(grupoTinta);
   svg.appendChild(grupoPreboda);
-  svg.appendChild(grupoAnillas);
   main.insertBefore(svg, main.firstChild);
 
   /* ---------------------------------------------------------------
@@ -166,13 +161,13 @@
         s = -s;
       }
     }
-    return function (yy, suavidad) {
+    return function (yy) {
       ampliar(yy + 1);
       for (var i = 0; i < tramos.length; i++) {
         var t = tramos[i];
         if (yy <= t.y1) {
           var f = (yy - t.y0) / (t.y1 - t.y0);
-          return centro + t.s * t.a * (suavidad || 1) * Math.sin(Math.PI * f);
+          return centro + t.s * t.a * Math.sin(Math.PI * f);
         }
       }
       return centro;
@@ -180,21 +175,13 @@
   }
 
   // Bajada ondulante desde la altura "desde" hasta "hasta": un punto
-  // cada ~50 px (más los puntos obligatorios, p. ej. las anillas)
-  function bajar(puntos, onda, desde, hasta, extras, suavidad) {
-    var ys = [];
+  // cada ~50 px
+  function bajar(puntos, onda, desde, hasta) {
     var n = Math.max(1, Math.round((hasta - desde) / 50));
-    for (var i = 1; i <= n; i++) ys.push(desde + (hasta - desde) * (i / n));
-    (extras || []).forEach(function (e) {
-      if (e > desde && e < hasta) {
-        // quita los puntos regulares demasiado cercanos
-        ys = ys.filter(function (y) { return Math.abs(y - e) > 18; });
-        ys.push(e);
-      }
-    });
-    ys.sort(function (p, q) { return p - q; });
-    if (ys[ys.length - 1] !== hasta) ys.push(hasta);
-    ys.forEach(function (y) { puntos.push({ x: onda(y, suavidad ? suavidad(y) : 1), y: y }); });
+    for (var i = 1; i <= n; i++) {
+      var y = desde + (hasta - desde) * (i / n);
+      puntos.push({ x: onda(y), y: y });
+    }
   }
 
   // Cruce de un lado a otro: una S amplia y relajada que se pasa un poco
@@ -254,13 +241,11 @@
   var tablaY = [];        // tabla longitud → altura, para seguir el scroll
   var tablaL = [];
   var revelados = [];     // { seccion, en: longitud a la que aparece }
-  var anillas = [];       // { el, en }
   var finCorrea = 0;      // longitud antes del asa
   var yMinimo = 0;        // al abrir, la correa ya asoma por detrás de Bimbo
 
   function construir() {
     semilla = 7;
-    anillas = [];
     var ancho = main.clientWidth;
     var alto = main.offsetHeight;
 
@@ -289,13 +274,11 @@
 
     // Cruces: siempre entre secciones y, como mucho uno por sección,
     // en un hueco libre grande dentro de ella (ni en la portada ni en
-    // EL PLAN, donde la correa hace de línea del tiempo, ni en el DJ,
-    // que cambia de alto al buscar y al abrir la lista)
-    var iPlan = secciones.findIndex(function (s) { return s.id === 'programa'; });
+    // el DJ, que cambia de alto al buscar y al abrir la lista)
     var cruces = [];
     for (var i = 0; i < secciones.length; i++) {
       var id = secciones[i].id;
-      if (i > 0 && id !== 'programa' && id !== 'musica') {
+      if (i > 0 && id !== 'musica') {
         var hi = huecoInterior(secciones[i], 64);
         if (hi) { hi.seccion = i; cruces.push(hi); }
       }
@@ -306,19 +289,10 @@
         cruces.push({ yA: yA, yB: yB, seccion: i });
       }
     }
-    // EL PLAN siempre a la izquierda y el final (la firma) también:
-    // si hace falta, se quita un cruce interior después de EL PLAN
-    function crucesEntre(y0, y1) {
-      return cruces.filter(function (c) { return c.yB > y0 && c.yB <= y1; }).length;
-    }
-    var yPlan = iPlan >= 0 ? cajas[iPlan].y : 0;
+    // El final (el asa junto a la firma) siempre por la izquierda:
+    // se elige el lado de salida según el número de cruces
     var yFin = cajas[cajas.length - 1].y + cajas[cajas.length - 1].h;
-    if (crucesEntre(yPlan, yFin) % 2 === 1) {
-      for (var c = cruces.length - 1; c >= 0; c--) {
-        if (cruces[c].interior && cruces[c].yB > yPlan) { cruces.splice(c, 1); break; }
-      }
-    }
-    var empiezaIzq = crucesEntre(-Infinity, yPlan) % 2 === 0;
+    var empiezaIzq = cruces.filter(function (c) { return c.yB <= yFin; }).length % 2 === 0;
 
     var puntos = [];
 
@@ -342,31 +316,13 @@
     puntos.push({ x: cx + dir * (Math.abs(x0 - cx) * 0.55), y: cy + 34 });
     puntos.push({ x: x0, y: cy + 110 });
 
-    // Anillas de EL PLAN: una por hora, colgadas de la correa
-    var horas = [];
-    if (iPlan >= 0) {
-      secciones[iPlan].querySelectorAll('.programa li .caps').forEach(function (hora) {
-        var h = posicion(hora);
-        horas.push(h.y + h.h / 2);
-      });
-    }
-    var planDesde = iPlan >= 0 ? cajas[iPlan].y - 40 : 0;
-    var planHasta = iPlan >= 0 ? cajas[iPlan].y + cajas[iPlan].h + 20 : 0;
-    // En EL PLAN la onda se calma para que las horas queden alineadas
-    function suavidad(y) {
-      if (iPlan < 0) return 1;
-      var dentro = Math.min(y - planDesde, planHasta - y);
-      if (dentro <= 0) return 1;
-      return Math.max(0.22, 1 - dentro / 60);
-    }
-
     // 2) Bajadas ondulantes y cruces (de lado a lado)
     var yActual = cy + 110;
     var onda = crearOnda(x0, amplitud, yActual, izq ? 1 : -1);
     cruces.sort(function (p, q) { return p.yA - q.yA; });
     cruces.forEach(function (cr) {
       if (cr.yA <= yActual + 20) return;
-      bajar(puntos, onda, yActual, cr.yA, horas, suavidad);
+      bajar(puntos, onda, yActual, cr.yA);
       var xs = izq ? xDer : xIzq;
       cruzar(puntos, puntos[puntos.length - 1].x, xs, cr.yA, cr.yB, amplitud * 0.7);
       izq = !izq;
@@ -388,7 +344,7 @@
       // El lazo, horizontal, a la izquierda de la palabra
       P = { x: fr.x - 8 - 34, y: yLinea };
       angulo = 0;
-      bajar(puntos, onda, yActual, yLinea - 56, [], suavidad);
+      bajar(puntos, onda, yActual, yLinea - 56);
       var xb = puntos[puntos.length - 1].x;
       puntos.push({ x: xb + (P.x - xb) * 0.3, y: yLinea - 14 });
       puntos.push({ x: P.x - 12, y: yLinea - 1 });
@@ -397,18 +353,12 @@
       // Si no cabe: justo encima de "Firmado:", ligeramente inclinada
       P = { x: fr.x + fr.w * 0.5 - 17, y: fr.y + 2 };
       angulo = -0.2;
-      bajar(puntos, onda, yActual, fr.y - 40, [], suavidad);
+      bajar(puntos, onda, yActual, fr.y - 40);
       var xb2 = puntos[puntos.length - 1].x;
       puntos.push({ x: xb2 + (P.x - xb2) * 0.5, y: fr.y - 8 });
       puntos.push({ x: P.x - 12, y: P.y + 2 });
       puntos.push(P);
     }
-
-    // Anillas: exactamente sobre la correa, a la altura de cada hora
-    anillas = horas.map(function (y) {
-      var pt = puntos.reduce(function (a, b) { return Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a; });
-      return { x: pt.x, y: y };
-    });
 
     // Que nunca se salga de la pantalla
     puntos.forEach(function (p) { p.x = Math.min(ancho - 4, Math.max(4, p.x)); });
@@ -445,19 +395,6 @@
     // un poco por encima de su contenido
     revelados = secciones.map(function (s, n) {
       return { seccion: s, en: n === 0 ? 0 : longitudEnAltura(cajas[n].y - 40), hecho: false };
-    });
-
-    // Anillas de EL PLAN
-    while (grupoAnillas.firstChild) grupoAnillas.removeChild(grupoAnillas.firstChild);
-    anillas = anillas.map(function (a) {
-      var c = document.createElementNS(NS, 'circle');
-      c.setAttribute('class', 'correa__anilla');
-      c.setAttribute('cx', r1(a.x));
-      c.setAttribute('cy', r1(a.y));
-      c.setAttribute('r', 4.5);
-      c.style.opacity = ANIMAR ? 0 : 1;
-      grupoAnillas.appendChild(c);
-      return { el: c, en: longitudEnAltura(a.y) };
     });
 
     trazos.forEach(function (t) {
@@ -497,14 +434,6 @@
         window.revelarSeccion(r.seccion);
       }
     }
-    // Anillas: visibles solo cuando la correa ya ha pasado por ellas
-    for (var k = 0; k < anillas.length; k++) {
-      var on = largo >= anillas[k].en;
-      if (anillas[k].on !== on) {
-        anillas[k].on = on;
-        anillas[k].el.style.opacity = on ? 1 : 0;
-      }
-    }
   }
 
   // Objetivo: la punta va un poco por delante del centro de la pantalla
@@ -524,7 +453,6 @@
     construir();
     if (!ANIMAR) {
       // Sin animación: la correa completa desde el principio
-      grupoAnillas.querySelectorAll('circle').forEach(function (c) { c.style.opacity = 1; });
       return;
     }
     irA = window.gsap.quickTo(estado, 'largo', { duration: 0.5, ease: 'power2.out', onUpdate: pintar });
