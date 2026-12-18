@@ -1535,3 +1535,75 @@ html.sin-sobre .sobre {
   overflow-wrap: anywhere;
   opacity: 0.8;
 }
+
+/* -----------------------------------------------------------------
+   APARICIÓN DEL CONTENIDO (ver js/main.js, apartado 3)
+   Cada bloque aparece una sola vez al entrar en pantalla (.visto).
+   Solo opacidad y desplazamiento (propiedades "translate" y "rotate",
+   que no pisan el giro propio de cada elemento). Sin la clase .animar
+   en <html> (reducir movimiento o sin JS) todo se ve directamente.
+   ----------------------------------------------------------------- */
+.animar .anima,
+.animar .titulo.partido .palabra {
+  opacity: 0;
+  translate: 0 14px;
+  transition: opacity 0.8s ease-out, translate 0.8s cubic-bezier(.2, .7, .3, 1);
+}
+
+.animar .titulo:not(.partido) {
+  opacity: 0;
+}
+
+.animar .titulo.partido .palabra {
+  display: inline-block;
+  translate: 0 16px;
+  transition-duration: 0.7s;
+  transition-delay: calc(var(--n, 0) * 90ms);
+}
+
+.animar .anima.visto,
+.animar .titulo.visto .palabra {
+  opacity: 1;
+  translate: none;
+}
+
+/* Los textos entran un poco después del título */
+.animar .anima.visto {
+  transition-delay: 0.12s;
+}
+
+/* La ilustración de la portada: fundido con un giro muy leve */
+.animar #portada .anima-ilustracion {
+  opacity: 0;
+  translate: 0 14px;
+  rotate: -2.5deg;
+  transition: opacity 1s ease-out, translate 1s cubic-bezier(.2, .7, .3, 1), rotate 1s cubic-bezier(.2, .7, .3, 1);
+}
+
+.animar #portada .anima-ilustracion.visto {
+  opacity: 1;
+  translate: none;
+  rotate: none;
+}
+
+/* Estado final al momento (lo que ya estaba a la vista al entrar) */
+.animar .sin-transicion,
+.animar .sin-transicion .palabra {
+  transition: none !important;
+}
+
+/* Caritas de Bimbo: un guiño rápido al aparecer, una vez */
+.carita {
+  transform: rotate(-8deg);
+  transform-origin: 50% 60%;
+}
+
+.animar .visto .carita {
+  animation: guino 0.56s ease-out 1.15s 1 both;
+}
+
+@keyframes guino {
+  0%   { transform: rotate(-8deg); }
+  28%  { transform: rotate(4deg); }
+  100% { transform: rotate(-8deg); }
+}

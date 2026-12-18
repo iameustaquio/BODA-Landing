@@ -41,7 +41,10 @@ dj/                 → dirección del QR del DJ (sin sobre, directa a la secci�
 - **Spanglish:** cada texto traducible del HTML lleva `data-t="clave"`; su texto en spanglish está en `data/textos-spanglish.js`. Si añades un texto nuevo, ponle su `data-t` y añade la clave allí.
 - **Versión:** al cambiar el CSS o el JS, sube el número `?v=` de `index.html` (en los tres archivos a la vez) para que los móviles no usen la copia vieja guardada en caché.
 
-## La correa de Bimbo
+## La correa de Bimbo y la aparición del contenido
+
+- El contenido aparece por bloques, una sola vez, cuando cada bloque entra al 85 % de la pantalla, y no se vuelve a ocultar (`js/main.js`, apartado 3). Al entrar con `#` (p. ej. `/dj/`) o al recargar a media página, lo que queda por encima o en pantalla ya sale mostrado.
+- La correa es solo decoración: un SVG por sección, que sigue al scroll con suavizado (sin rebote) con la punta al 72 % de la pantalla. Solo se recalcula al cambiar el ancho de la ventana o el alto del contenido. En pantallas anchas no cruza nunca la columna de texto.
 
 El punto donde nace la correa (el collar de Bimbo en la ilustración de la portada) se ajusta
 al principio de `css/estilos.css`:

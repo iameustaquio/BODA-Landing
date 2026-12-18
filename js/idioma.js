@@ -22,6 +22,16 @@
 
   var html = document.documentElement;
 
+  // Preparar la aparición del contenido (js/main.js, apartado 3): los
+  // bloques empiezan ocultos solo si se va a animar. Por seguridad, si
+  // algo fallara, a los 8 s se muestra todo.
+  if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    html.classList.add('animar');
+    setTimeout(function () {
+      if (!window.REVELADO_LISTO) html.classList.remove('animar');
+    }, 8000);
+  }
+
   function buscarVersion() {
     var parametros = new URLSearchParams(window.location.search);
     var codigo = (parametros.get('i') || '').trim().toUpperCase();

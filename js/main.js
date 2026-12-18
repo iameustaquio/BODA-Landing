@@ -2,7 +2,7 @@
    Invitación de boda · lógica de la página
    1. Invitado personalizado (?i=CODIGO)
    2. Ilustraciones (WebP con PNG de respaldo; ocultas si no existen)
-   3. Aparición de cada sección (la lanza la correa, ver js/correa.js)
+   3. Aparición del contenido (una vez, al entrar en pantalla)
    4. Cuenta atrás
    5. Añadir al calendario (.ics y Google Calendar)
    6. Copiar el código del hotel
@@ -77,7 +77,7 @@
     }
     imagen.onload = function () {
       // Las de las secciones (no la portada) se "dibujan" con el scroll
-      if (!esPortada) dibujarAlHacerScroll(figura, imagen, n);
+      if (!esPortada) ilustracionCargada(figura, imagen, n);
       imagen.classList.remove('cargando');
       // La altura de la sección cambia: recalculamos la correa
       if (window.recalcularCorrea) window.recalcularCorrea();
@@ -113,16 +113,13 @@
   });
 
   /* ---------------------------------------------------------------
-     2b. LAS ILUSTRACIONES SE "DIBUJAN" AL HACER SCROLL
+     2b. LAS ILUSTRACIONES SE "DIBUJAN" AL APARECER
      Como son PNG, se revelan con una máscara: un único trazo blanco
      muy grueso, a mano alzada (un garabato en zigzag de lado a lado,
-     distinto en cada ilustración), que se va pintando con el scroll:
-     empieza cuando la ilustración asoma por abajo (top 90%) y termina
-     cuando su centro llega a mitad de pantalla. Nunca empieza antes de
-     que la punta de la correa llegue a su sección.
-     - Una vez dibujada, se queda (aunque se suba) y se quita la máscara.
-     - Solo una máscara a la vez: si empieza otra, la anterior se completa.
-     - Con "reducir movimiento" (o sin GSAP) se ve directamente.
+     distinto en cada ilustración), que se pinta en ~1,3 s cuando la
+     ilustración aparece (apartado 3). Una vez dibujada se queda y se
+     quita la máscara. Solo una máscara a la vez: si empieza otra, la
+     anterior se completa al momento.
      --------------------------------------------------------------- */
   var mascaraActiva = null;
   var contadorMascaras = 0;
@@ -160,113 +157,107 @@
     return { d: curva(puntos), grosor: grosor };
   }
 
-  function dibujarAlHacerScroll(figura, imagen, semilla) {
-    var seccion = figura.closest('.seccion');
-    var gsap = window.gsap, ST = window.ScrollTrigger;
-    if (!window.ANIMAR || !ST || !seccion || seccion.hidden ||
-        !imagen.naturalWidth || !imagen.naturalHeight) return;
-    gsap.registerPlugin(ST);
-
+  function dibujar(figura, imagen, semilla) {
     var W = 1000, H = Math.round(1000 * imagen.naturalHeight / imagen.naturalWidth);
-    var svg = null, trazo = null, largo = 0, maximo = 0, terminado = false, tween = null;
-    imagen.classList.add('por-dibujar');   // ocupa su sitio, pero aún no se ve
+    var id = 'mascara-dibujo-' + (++contadorMascaras);
+    var g = garabato(W, H, semilla);
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'dibujo');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('aria-hidden', 'true');
+    var mascara = document.createElementNS(NS, 'mask');
+    mascara.setAttribute('id', id);
+    mascara.setAttribute('maskUnits', 'userSpaceOnUse');
+    mascara.setAttribute('x', -g.grosor);
+    mascara.setAttribute('y', -g.grosor);
+    mascara.setAttribute('width', W + 2 * g.grosor);
+    mascara.setAttribute('height', H + 2 * g.grosor);
+    var trazo = document.createElementNS(NS, 'path');
+    trazo.setAttribute('d', g.d);
+    trazo.setAttribute('fill', 'none');
+    trazo.setAttribute('stroke', '#fff');
+    trazo.setAttribute('stroke-width', g.grosor);
+    trazo.setAttribute('stroke-linecap', 'round');
+    trazo.setAttribute('stroke-linejoin', 'round');
+    mascara.appendChild(trazo);
+    var defs = document.createElementNS(NS, 'defs');
+    defs.appendChild(mascara);
+    svg.appendChild(defs);
+    var dibujo = document.createElementNS(NS, 'image');
+    dibujo.setAttribute('href', imagen.currentSrc || imagen.src);
+    dibujo.setAttribute('width', W);
+    dibujo.setAttribute('height', H);
+    dibujo.setAttribute('preserveAspectRatio', 'none');
+    dibujo.setAttribute('mask', 'url(#' + id + ')');
+    svg.appendChild(dibujo);
+    figura.appendChild(svg);
+    var largo = trazo.getTotalLength();
+    trazo.style.strokeDasharray = largo + ' ' + largo;
+    trazo.style.strokeDashoffset = largo;
 
-    function crearMascara() {
-      var id = 'mascara-dibujo-' + (++contadorMascaras);
-      var g = garabato(W, H, semilla);
-      svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('class', 'dibujo');
-      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      svg.setAttribute('aria-hidden', 'true');
-      var mascara = document.createElementNS(NS, 'mask');
-      mascara.setAttribute('id', id);
-      mascara.setAttribute('maskUnits', 'userSpaceOnUse');
-      mascara.setAttribute('x', -g.grosor);
-      mascara.setAttribute('y', -g.grosor);
-      mascara.setAttribute('width', W + 2 * g.grosor);
-      mascara.setAttribute('height', H + 2 * g.grosor);
-      trazo = document.createElementNS(NS, 'path');
-      trazo.setAttribute('d', g.d);
-      trazo.setAttribute('fill', 'none');
-      trazo.setAttribute('stroke', '#fff');
-      trazo.setAttribute('stroke-width', g.grosor);
-      trazo.setAttribute('stroke-linecap', 'round');
-      trazo.setAttribute('stroke-linejoin', 'round');
-      mascara.appendChild(trazo);
-      var defs = document.createElementNS(NS, 'defs');
-      defs.appendChild(mascara);
-      svg.appendChild(defs);
-      var dibujo = document.createElementNS(NS, 'image');
-      dibujo.setAttribute('href', imagen.currentSrc || imagen.src);
-      dibujo.setAttribute('width', W);
-      dibujo.setAttribute('height', H);
-      dibujo.setAttribute('preserveAspectRatio', 'none');
-      dibujo.setAttribute('mask', 'url(#' + id + ')');
-      svg.appendChild(dibujo);
-      figura.appendChild(svg);
-      largo = trazo.getTotalLength();
-      trazo.style.strokeDasharray = largo + ' ' + largo;
-      trazo.style.strokeDashoffset = largo;
-    }
-
+    var terminado = false, inicio = null, DURACION = 1300;
     function terminar() {
       if (terminado) return;
       terminado = true;
       imagen.classList.remove('por-dibujar');
-      if (svg && svg.parentNode) svg.parentNode.removeChild(svg);
-      svg = trazo = null;
+      if (svg.parentNode) svg.parentNode.removeChild(svg);
       if (mascaraActiva === control) mascaraActiva = null;
-      if (tween) { if (tween.scrollTrigger) tween.scrollTrigger.kill(); tween.kill(); }
     }
     var control = { terminar: terminar };
+    if (mascaraActiva) mascaraActiva.terminar();
+    mascaraActiva = control;
 
-    var estado = { p: 0 };
-    tween = gsap.to(estado, {
-      p: 1,
-      ease: 'none',
-      scrollTrigger: { trigger: figura, start: 'top 90%', end: 'center 50%', scrub: 0.4 },
-      onUpdate: function () {
-        if (terminado || !seccion.revelada) return;   // espera a la correa
-        if (estado.p <= maximo) return;               // al subir, no se borra
-        maximo = estado.p;
-        if (!svg) {
-          if (mascaraActiva && mascaraActiva !== control) mascaraActiva.terminar();
-          mascaraActiva = control;
-          crearMascara();
-        }
-        trazo.style.strokeDashoffset = largo * (1 - maximo);
-        if (maximo >= 0.995) terminar();
-      }
-    });
+    (function paso(t) {
+      if (terminado) return;
+      if (inicio === null) inicio = t;
+      var x = Math.min(1, (t - inicio) / DURACION);
+      var e = x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;   // suave al empezar y acabar
+      trazo.style.strokeDashoffset = largo * (1 - e);
+      if (x < 1) requestAnimationFrame(paso); else terminar();
+    })(performance.now());
+  }
+
+  // Lo llama la imagen al cargar (apartado 2)
+  function ilustracionCargada(figura, imagen, semilla) {
+    figura._imagen = imagen;
+    figura._semilla = semilla;
+    if (!window.ANIMAR) return;
+    if (figura._estado === 'aparecida') {
+      // ya tocaba: se dibuja ahora
+      imagen.classList.add('por-dibujar');
+      dibujar(figura, imagen, semilla);
+    } else if (figura._estado !== 'mostrada') {
+      // ocupa su sitio, pero aún no se ve
+      imagen.classList.add('por-dibujar');
+    }
   }
 
   /* ---------------------------------------------------------------
-     3. APARICIÓN DE CADA SECCIÓN (sobria)
-     - Títulos grandes: palabra a palabra.
-     - Textos: fundido + subida corta (14px).
-     - Ilustración de la portada: fundido con una rotación muy leve;
-       las demás se dibujan con el scroll (ver 2b).
-     Cada sección aparece cuando la PUNTA DE LA CORREA llega a ella
-     (ver js/correa.js, que llama a window.revelarSeccion).
-     Si el sistema pide "reducir movimiento" o GSAP no ha cargado,
-     no se anima nada y todo se ve normal.
+     3. APARICIÓN DEL CONTENIDO (sobria y una sola vez)
+     - Cada bloque (títulos palabra a palabra, textos con fundido y
+       subida corta, ilustraciones que se dibujan) aparece UNA vez,
+       cuando su parte de arriba entra al 85 % de la pantalla, y nunca
+       se vuelve a ocultar. No depende de la correa.
+     - Al entrar con # (/dj/, /fotos/) o al recargar a media página,
+       todo lo que esté por encima o en pantalla aparece ya mostrado.
+     - Solo transform y opacity (en css/estilos.css, "APARICIÓN").
+     - Con "reducir movimiento" (o sin GSAP) todo se ve directamente.
      --------------------------------------------------------------- */
   var reducirMovimiento = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var html = document.documentElement;
 
   window.ANIMAR = !reducirMovimiento && !!window.gsap;
-
-  // Por defecto (sin animación) revelar no hace nada: todo ya está visible
-  window.revelarSeccion = function () {};
-
-  if (!window.ANIMAR) return;
-
-  var gsap = window.gsap;
+  if (!window.ANIMAR) {
+    html.classList.remove('animar');
+    window.REVELADO_LISTO = true;
+    return;
+  }
 
   // Parte el texto de cada trozo del título en palabras sueltas
-  // (cada palabra en su <span class="palabra">) para animarlas una a una.
+  // (cada palabra en su <span class="palabra">, con su retardo)
   function partirEnPalabras(titulo) {
-    var palabras = [];
+    var n = 0;
     titulo.querySelectorAll('.mano, .caps').forEach(function (trozo) {
       var texto = trozo.textContent;
       trozo.textContent = '';
@@ -277,74 +268,111 @@
         } else {
           var span = document.createElement('span');
           span.className = 'palabra';
-          span.style.display = 'inline-block';
+          span.style.setProperty('--n', n++);
           span.textContent = pieza;
           trozo.appendChild(span);
-          palabras.push(span);
         }
       });
     });
-    return palabras;
+    titulo.classList.add('partido');
   }
 
-  // Una animación en pausa por sección; se lanza una sola vez
-  var animaciones = new Map();
+  // Bloques que aparecen: títulos, textos (.anima) e ilustraciones
+  var pendientes = [];   // { el, tipo, arriba }
 
-  // (las secciones ocultas, p. ej. la preboda o los bloques de "hoy",
-  //  se preparan cuando se muestran: GSAP no puede medir lo oculto)
-  function preparar(seccion) {
-    var tl = gsap.timeline({ paused: true });
+  function apuntar(seccion) {
+    if (seccion._apuntada) return;
+    seccion._apuntada = true;
     var titulo = seccion.querySelector('.titulo');
-    var textos = seccion.querySelectorAll('.anima');
-    var ilustraciones = seccion.querySelectorAll('.anima-ilustracion');
-
     if (titulo) {
-      tl.from(partirEnPalabras(titulo), {
-        opacity: 0, y: 16, duration: 0.7, ease: 'power2.out', stagger: 0.09
-      }, 0);
+      partirEnPalabras(titulo);
+      pendientes.push({ el: titulo, tipo: 'titulo' });
     }
-    ilustraciones.forEach(function (ilustracion) {
-      // La de la portada aparece con un fundido; las demás se "dibujan"
-      // con el scroll (2b)
-      if (!ilustracion.closest('#portada')) return;
-      tl.from(ilustracion, {
-        opacity: 0, y: 14, rotation: -2.5, duration: 1, ease: 'power2.out'
-      }, 0.15);
+    seccion.querySelectorAll('.anima, .anima-ilustracion').forEach(function (el) {
+      pendientes.push({ el: el, tipo: el.classList.contains('anima-ilustracion') ? 'ilustracion' : 'texto' });
     });
-    if (textos.length) {
-      tl.from(textos, {
-        opacity: 0, y: 14, duration: 0.8, ease: 'power2.out', stagger: 0.1
-      }, 0.25);
-    }
-    // Caritas de Bimbo: un guiño rápido (de -8º a 4º y vuelta), una vez
-    seccion.querySelectorAll('.carita').forEach(function (carita) {
-      gsap.set(carita, { rotation: -8, transformOrigin: '50% 60%' });
-      tl.to(carita, { rotation: 4, duration: 0.16, ease: 'power2.out' }, 1.15)
-        .to(carita, { rotation: -8, duration: 0.4, ease: 'back.out(2.5)' });
-    });
-    animaciones.set(seccion, tl);
   }
 
-  document.querySelectorAll('.seccion').forEach(function (seccion) {
-    if (!seccion.hidden) preparar(seccion);
-  });
-
-  // Con el sobre cerrado, las secciones esperan a que se abra
-  var enEspera = [];
-  window.revelarSeccion = function (seccion) {
-    if (window.SOBRE_CERRADO) {
-      if (enEspera.indexOf(seccion) < 0) enEspera.push(seccion);
-      return;
+  function mostrar(b, alMomento) {
+    var el = b.el;
+    if (alMomento) el.classList.add('sin-transicion');
+    el.classList.add('visto');
+    if (alMomento) {
+      void el.offsetWidth;   // aplica el estado final sin transición
+      el.classList.remove('sin-transicion');
     }
-    seccion.revelada = true;   // la punta de la correa ya ha llegado
-    if (!animaciones.has(seccion) && !seccion.hidden) preparar(seccion);
-    var tl = animaciones.get(seccion);
-    if (tl && !tl.isActive() && tl.progress() === 0) tl.play();
-  };
-  document.addEventListener('sobre:abierto', function () {
-    enEspera.forEach(window.revelarSeccion);
-    enEspera = [];
-  });
+    if (b.tipo === 'ilustracion' && !el.closest('#portada')) {
+      el._estado = alMomento ? 'mostrada' : 'aparecida';
+      var img = el._imagen;
+      if (img) {
+        if (alMomento) img.classList.remove('por-dibujar');
+        else dibujar(el, img, el._semilla);
+      }
+    }
+  }
+
+  // Posición (en la página) de cada bloque pendiente: solo se mide al
+  // empezar y cuando cambia el alto del contenido, nunca en el scroll
+  function medir() {
+    var sy = window.pageYOffset;
+    pendientes.forEach(function (b) {
+      b.oculto = !b.el.offsetParent && !b.el.getClientRects().length;
+      b.arriba = b.oculto ? Infinity : b.el.getBoundingClientRect().top + sy;
+    });
+  }
+
+  var marca = 0;   // a partir de qué altura (en la página) ya toca
+  function revisar(alMomento) {
+    var sy = window.pageYOffset, alto = window.innerHeight;
+    var limite = sy + alto * (alMomento ? 1 : 0.85);
+    var quedan = [];
+    for (var i = 0; i < pendientes.length; i++) {
+      var b = pendientes[i];
+      if (window.SOBRE_CERRADO && !alMomento) { quedan.push(b); continue; }
+      if (b.arriba < limite) mostrar(b, alMomento || b.arriba < sy - 40);
+      else quedan.push(b);
+    }
+    pendientes = quedan;
+  }
+
+  // Estado inicial: lo que ya está a la vista (o por encima), mostrado
+  function colocar() {
+    document.querySelectorAll('main > .seccion').forEach(function (s) {
+      if (!s.hidden) apuntar(s);
+    });
+    medir();
+    revisar(true);
+  }
+
+  colocar();
+  window.REVELADO_LISTO = true;
+
+  var pedido = false;
+  window.addEventListener('scroll', function () {
+    if (pedido) return;
+    pedido = true;
+    requestAnimationFrame(function () { pedido = false; revisar(false); });
+  }, { passive: true });
+
+  // Cambia el alto del contenido (imágenes, DJ, "hoy es el día"…):
+  // se vuelven a medir las posiciones (con retardo)
+  var esperaMedir;
+  function remedir() {
+    clearTimeout(esperaMedir);
+    esperaMedir = setTimeout(function () {
+      document.querySelectorAll('main > .seccion').forEach(function (s) {
+        if (!s.hidden) apuntar(s);
+      });
+      medir();
+      revisar(false);
+    }, 150);
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(remedir).observe(document.querySelector('main'));
+  document.addEventListener('dia:cambio', remedir);
+  // Al cargar (el navegador puede haber recolocado el scroll al recargar)
+  window.addEventListener('load', function () { medir(); revisar(true); });
+  window.revelarAhora = function () { medir(); revisar(true); };
+  document.addEventListener('sobre:abierto', function () { medir(); revisar(false); });
 })();
 
 /* ---------------------------------------------------------------
@@ -711,6 +739,8 @@ function mostrarAvisoWhatsApp(aviso) {
   window.addEventListener('load', function () {
     var destino = document.getElementById(window.location.hash.slice(1));
     if (destino && !destino.hidden) destino.scrollIntoView();
+    // Lo que queda por encima o en pantalla, ya mostrado
+    if (window.revelarAhora) window.revelarAhora();
   });
 })();
 

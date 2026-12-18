@@ -3,17 +3,24 @@
    -----------------------------------------------------------------
    Una correa dibujada a mano que sale del collar de Bimbo (portada),
    baja serpenteando por toda la página y termina en el asa, junto a
-   la firma. Se va dibujando con el scroll y, cuando su punta llega a
-   una sección, esa sección aparece.
+   la firma. Se va dibujando con el scroll (solo es decoración: el
+   contenido aparece por su cuenta, ver js/main.js, apartado 3).
 
-   - Un único <svg> detrás del contenido (nunca tapa textos ni botones).
+   - Un <svg> por sección, detrás del contenido (nunca tapa textos ni
+     botones). En cada fotograma solo cambia el stroke-dashoffset del
+     tramo que se está dibujando; los demás no se tocan.
    - El trazado se calcula con la posición real de cada sección: baja
      ondulando por un margen lateral (como una correa suelta que cae)
      y cruza de lado a lado con una S amplia en el hueco ENTRE
-     secciones, y también en algún hueco grande dentro de una sección.
+     secciones (en el móvil, también en algún hueco grande dentro de
+     una sección; en pantallas anchas nunca cruza la columna de texto).
+   - Solo se recalcula al cambiar el ancho de la ventana o el alto del
+     contenido (con retardo), nunca durante el scroll.
+   - El largo dibujado sigue al scroll con un suavizado propio, sin
+     rebote: en cada fotograma, actual += (objetivo − actual) × 0,12.
+     La punta va al 72 % de la altura de la pantalla.
    - Termina justo a la izquierda de "Firmado:" (<span id="firmado">)
      en el asa: un lazo cerrado, como el final de una correa de verdad.
-   - En cada fotograma solo cambia el stroke-dashoffset (va fluido).
 
    AJUSTE DEL PUNTO DE INICIO EN EL COLLAR
    En css/estilos.css, al principio (:root):
@@ -29,49 +36,11 @@
   if (!main) return;
 
   var NS = 'http://www.w3.org/2000/svg';
-  var ANIMAR = !!window.ANIMAR && !!window.gsap;
-
-  /* ---------------------------------------------------------------
-     Elementos SVG: la correa es un doble trazo fino (dos líneas
-     paralelas muy juntas): un trazo de 3,2px en tinta con otro de
-     1,2px del color del papel encima. En la preboda, una copia
-     recortada en crema sobre el vino.
-     --------------------------------------------------------------- */
-  var svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'correa');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
-
-  var defs = document.createElementNS(NS, 'defs');
-  var clip = document.createElementNS(NS, 'clipPath');
-  clip.setAttribute('id', 'correa-recorte-preboda');
-  var clipRect = document.createElementNS(NS, 'rect');
-  clip.appendChild(clipRect);
-  defs.appendChild(clip);
-  svg.appendChild(defs);
-
-  function crearTrazo(clase) {
-    var p = document.createElementNS(NS, 'path');
-    p.setAttribute('class', clase);
-    return p;
-  }
-
-  var grupoTinta = document.createElementNS(NS, 'g');
-  var grupoPreboda = document.createElementNS(NS, 'g');
-  grupoPreboda.setAttribute('clip-path', 'url(#correa-recorte-preboda)');
-
-  var trazos = [
-    crearTrazo('correa__fuera'), crearTrazo('correa__dentro'),
-    crearTrazo('correa__fuera correa--crema'), crearTrazo('correa__dentro correa--crema')
-  ];
-  grupoTinta.appendChild(trazos[0]);
-  grupoTinta.appendChild(trazos[1]);
-  grupoPreboda.appendChild(trazos[2]);
-  grupoPreboda.appendChild(trazos[3]);
-
-  svg.appendChild(grupoTinta);
-  svg.appendChild(grupoPreboda);
-  main.insertBefore(svg, main.firstChild);
+  var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ANIMAR = !reducir;
+  var PUNTA = 0.72;        // altura de la punta (fracción de la pantalla)
+  var SUAVIZADO = 0.12;    // cuánto se acerca al objetivo en cada fotograma
+  var ANCHA = 768;         // a partir de aquí, sin cruces dentro de las secciones
 
   /* ---------------------------------------------------------------
      Utilidades
@@ -103,45 +72,26 @@
 
   function r1(n) { return Math.round(n * 10) / 10; }
 
-  // Curva suave (Catmull-Rom → Bézier) que pasa por todos los puntos
-  function curvaSuave(puntos) {
-    var d = '';
+  // Curva suave (Catmull-Rom → Bézier) que pasa por todos los puntos,
+  // como lista de tramos cúbicos { a, c1, c2, b }
+  function tramosSuaves(puntos) {
+    var tramos = [];
     for (var i = 0; i < puntos.length - 1; i++) {
       var p0 = puntos[i - 1] || puntos[i];
       var p1 = puntos[i];
       var p2 = puntos[i + 1];
       var p3 = puntos[i + 2] || p2;
-      var c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
-      var c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
-      d += ' C' + r1(c1x) + ',' + r1(c1y) + ' ' + r1(c2x) + ',' + r1(c2y) + ' ' + r1(p2.x) + ',' + r1(p2.y);
+      tramos.push({
+        a: p1,
+        c1: { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 },
+        c2: { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 },
+        b: p2
+      });
     }
-    return 'M' + r1(puntos[0].x) + ',' + r1(puntos[0].y) + d;
+    return tramos;
   }
 
-  // Tabla longitud → altura calculada a mano sobre las mismas curvas
-  // (mucho más rápido que preguntar al SVG punto a punto)
-  function tablaDeAlturas(puntos, largoReal) {
-    var ls = [0], ys = [puntos[0].y];
-    var L = 0, px = puntos[0].x, py = puntos[0].y, maxY = py;
-    for (var i = 0; i < puntos.length - 1; i++) {
-      var p0 = puntos[i - 1] || puntos[i], p1 = puntos[i], p2 = puntos[i + 1], p3 = puntos[i + 2] || p2;
-      var c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
-      var c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
-      for (var k = 1; k <= 12; k++) {
-        var t = k / 12, u = 1 - t;
-        var x = u * u * u * p1.x + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * p2.x;
-        var y = u * u * u * p1.y + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * p2.y;
-        L += Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
-        px = x; py = y;
-        maxY = Math.max(maxY, y);
-        ls.push(L); ys.push(maxY);
-      }
-    }
-    // Ajuste fino para que coincida con la longitud que mide el navegador
-    var f = L > 0 ? largoReal / L : 1;
-    for (var j = 0; j < ls.length; j++) ls[j] *= f;
-    return { l: ls, y: ys };
-  }
+  function pt(p) { return r1(p.x) + ',' + r1(p.y); }
 
   /* ---------------------------------------------------------------
      La onda de las bajadas: como una correa suelta que cae.
@@ -224,34 +174,122 @@
      P es el punto donde la correa se dobla; el lazo se abre en la
      dirección "angulo" (0 = hacia la derecha).
      --------------------------------------------------------------- */
-  function asa(P, angulo) {
+  function tramosAsa(P, angulo) {
     var co = Math.cos(angulo), se = Math.sin(angulo);
-    function q(u, v) { return r1(P.x + u * co - v * se) + ',' + r1(P.y + u * se + v * co); }
-    return ' C' + q(5, -6) + ' ' + q(12, -11) + ' ' + q(20, -11) +
-      ' C' + q(28, -11) + ' ' + q(34, -7) + ' ' + q(34, 0) +
-      ' C' + q(34, 7) + ' ' + q(28, 11) + ' ' + q(20, 11) +
-      ' C' + q(12, 11) + ' ' + q(5, 5) + ' ' + q(0.5, 1.6) +
-      ' C' + q(-3, 1.8) + ' ' + q(-6, 1.8) + ' ' + q(-9, 1.6);
+    function q(u, v) { return { x: P.x + u * co - v * se, y: P.y + u * se + v * co }; }
+    var c = [[5, -6], [12, -11], [20, -11], [28, -11], [34, -7], [34, 0], [34, 7], [28, 11], [20, 11],
+      [12, 11], [5, 5], [0.5, 1.6], [-3, 1.8], [-6, 1.8], [-9, 1.6]];
+    var tramos = [], a = P;
+    for (var i = 0; i < c.length; i += 3) {
+      var b = q(c[i + 2][0], c[i + 2][1]);
+      tramos.push({ a: a, c1: q(c[i][0], c[i][1]), c2: q(c[i + 1][0], c[i + 1][1]), b: b, asa: true });
+      a = b;
+    }
+    return tramos;
   }
 
   /* ---------------------------------------------------------------
      Construcción del trazado
      --------------------------------------------------------------- */
+  var piezas = [];        // un <svg> por sección: { svg, trazos, desde, largo, dibujado }
   var total = 0;          // longitud total de la correa
   var tablaY = [];        // tabla longitud → altura, para seguir el scroll
   var tablaL = [];
-  var revelados = [];     // { seccion, en: longitud a la que aparece }
   var finCorrea = 0;      // longitud antes del asa
   var yMinimo = 0;        // al abrir, la correa ya asoma por detrás de Bimbo
+  var contador = 0;
+
+  function quitarPiezas() {
+    piezas.forEach(function (p) { if (p.svg.parentNode) p.svg.parentNode.removeChild(p.svg); });
+    piezas = [];
+  }
+
+  // Un <svg> para un grupo de tramos (coordenadas de toda la página:
+  // el viewBox empieza en la altura del primer tramo)
+  function crearPieza(tramos, ancho, preboda) {
+    var y0 = Infinity, y1 = -Infinity;
+    tramos.forEach(function (t) {
+      [t.a, t.c1, t.c2, t.b].forEach(function (p) { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+    });
+    y0 = Math.floor(y0 - 8); y1 = Math.ceil(y1 + 8);
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'correa');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.setAttribute('width', ancho);
+    svg.setAttribute('height', y1 - y0);
+    svg.setAttribute('viewBox', '0 ' + y0 + ' ' + ancho + ' ' + (y1 - y0));
+    svg.style.top = y0 + 'px';
+
+    var d = 'M' + pt(tramos[0].a);
+    tramos.forEach(function (t, i) {
+      if (i > 0 && (t.a.x !== tramos[i - 1].b.x || t.a.y !== tramos[i - 1].b.y)) d += ' M' + pt(t.a);
+      d += ' C' + pt(t.c1) + ' ' + pt(t.c2) + ' ' + pt(t.b);
+    });
+
+    function trazo(clase) {
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('class', clase);
+      p.setAttribute('d', d);
+      return p;
+    }
+    var trazos = [trazo('correa__fuera'), trazo('correa__dentro')];
+    trazos.forEach(function (t) { svg.appendChild(t); });
+
+    // En la preboda: una copia en crema, recortada al vino
+    if (preboda && preboda.y < y1 && preboda.y + preboda.h > y0) {
+      var id = 'correa-recorte-' + (++contador);
+      var defs = document.createElementNS(NS, 'defs');
+      var clip = document.createElementNS(NS, 'clipPath');
+      clip.setAttribute('id', id);
+      var rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('x', 0);
+      rect.setAttribute('y', preboda.y);
+      rect.setAttribute('width', ancho);
+      rect.setAttribute('height', preboda.h);
+      clip.appendChild(rect);
+      defs.appendChild(clip);
+      svg.insertBefore(defs, svg.firstChild);
+      var g = document.createElementNS(NS, 'g');
+      g.setAttribute('clip-path', 'url(#' + id + ')');
+      var crema = [trazo('correa__fuera correa--crema'), trazo('correa__dentro correa--crema')];
+      crema.forEach(function (t) { g.appendChild(t); });
+      svg.appendChild(g);
+      trazos = trazos.concat(crema);
+    }
+    main.insertBefore(svg, main.firstChild);
+    var largo = trazos[0].getTotalLength();
+    trazos.forEach(function (t) {
+      t.style.strokeDasharray = ANIMAR ? (largo + 1) + ' ' + (largo + 1) : 'none';
+      if (ANIMAR) t.style.strokeDashoffset = largo + 1;
+    });
+    return { svg: svg, trazos: trazos, tramos: tramos, largo: largo, dibujado: ANIMAR ? 0 : largo };
+  }
+
+  // Longitud y alturas de unos tramos, muestreando las curvas
+  function muestrear(tramos, escala, desde, ls, ys, maxY) {
+    var L = 0;
+    tramos.forEach(function (t) {
+      var px = t.a.x, py = t.a.y;
+      for (var k = 1; k <= 12; k++) {
+        var u = k / 12, v = 1 - u;
+        var x = v * v * v * t.a.x + 3 * v * v * u * t.c1.x + 3 * v * u * u * t.c2.x + u * u * u * t.b.x;
+        var y = v * v * v * t.a.y + 3 * v * v * u * t.c1.y + 3 * v * u * u * t.c2.y + u * u * u * t.b.y;
+        L += Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
+        px = x; py = y;
+        maxY.v = Math.max(maxY.v, y);
+        ls.push(L); ys.push(maxY.v);
+      }
+    });
+    // Ajuste fino para que coincida con la longitud que mide el navegador
+    var f = L > 0 ? escala / L : 1;
+    for (var i = ls.length - 12 * tramos.length; i < ls.length; i++) ls[i] = desde + ls[i] * f;
+  }
 
   function construir() {
     semilla = 7;
+    quitarPiezas();
     var ancho = main.clientWidth;
-    var alto = main.offsetHeight;
-
-    svg.setAttribute('width', ancho);
-    svg.setAttribute('height', alto);
-    svg.setAttribute('viewBox', '0 0 ' + ancho + ' ' + alto);
 
     var secciones = Array.prototype.filter.call(
       document.querySelectorAll('main > .seccion'),
@@ -271,14 +309,16 @@
     var amplitud = Math.max(3, Math.min(deseada, (contIzq - separacion - 2) / 2));
     var xIzq = contIzq - separacion - amplitud;
     var xDer = contDer + separacion + amplitud;
+    var ancha = window.innerWidth >= ANCHA;
 
-    // Cruces: siempre entre secciones y, como mucho uno por sección,
-    // en un hueco libre grande dentro de ella (ni en la portada ni en
-    // el DJ, que cambia de alto al buscar y al abrir la lista)
+    // Cruces: siempre entre secciones y, en el móvil, como mucho uno
+    // por sección en un hueco libre grande dentro de ella (ni en la
+    // portada ni en el DJ, que cambia de alto al buscar y al abrir la
+    // lista). En pantallas anchas nunca dentro: no cruza la columna.
     var cruces = [];
     for (var i = 0; i < secciones.length; i++) {
       var id = secciones[i].id;
-      if (i > 0 && id !== 'musica') {
+      if (!ancha && i > 0 && id !== 'musica') {
         var hi = huecoInterior(secciones[i], 64);
         if (hi) { hi.seccion = i; cruces.push(hi); }
       }
@@ -299,7 +339,7 @@
     // 1) Inicio: el collar de Bimbo en la ilustración de la portada
     var fig = secciones[0].querySelector('.ilustracion');
     var cx, cy;
-    if (fig) {
+    if (fig && !fig.hidden) {
       var f = posicion(fig);
       cx = f.x + f.w * variable('--correa-collar-x', 0.47);
       cy = f.y + f.h * variable('--correa-collar-y', 0.55);
@@ -351,11 +391,11 @@
       puntos.push(P);
     } else {
       // Si no cabe: justo encima de "Firmado:", ligeramente inclinada
-      P = { x: fr.x + fr.w * 0.5 - 17, y: fr.y + 2 };
+      P = { x: fr.x + fr.w * 0.5 - 17, y: fr.y - 14 };
       angulo = -0.2;
-      bajar(puntos, onda, yActual, fr.y - 40);
+      bajar(puntos, onda, yActual, fr.y - 52);
       var xb2 = puntos[puntos.length - 1].x;
-      puntos.push({ x: xb2 + (P.x - xb2) * 0.5, y: fr.y - 8 });
+      puntos.push({ x: xb2 + (P.x - xb2) * 0.5, y: fr.y - 22 });
       puntos.push({ x: P.x - 12, y: P.y + 2 });
       puntos.push(P);
     }
@@ -363,42 +403,52 @@
     // Que nunca se salga de la pantalla
     puntos.forEach(function (p) { p.x = Math.min(ancho - 4, Math.max(4, p.x)); });
 
-    var d = curvaSuave(puntos);
+    var tramos = tramosSuaves(puntos).concat(tramosAsa(P, angulo));
 
-    // Medimos la longitud ANTES del asa
-    trazos[0].setAttribute('d', d);
-    finCorrea = trazos[0].getTotalLength();
-
-    d += asa(P, angulo);
-
-    trazos.forEach(function (t) { t.setAttribute('d', d); });
-    total = trazos[0].getTotalLength();
-
-    // Recorte para la parte crema (sección de la preboda)
-    var preboda = document.getElementById('preboda');
-    if (preboda && !preboda.hidden) {
-      var pp = posicion(preboda);
-      clipRect.setAttribute('x', 0);
-      clipRect.setAttribute('y', pp.y);
-      clipRect.setAttribute('width', ancho);
-      clipRect.setAttribute('height', pp.h);
-      grupoPreboda.style.display = '';
-    } else {
-      grupoPreboda.style.display = 'none';
-    }
-
-    // Tabla longitud → altura (una sola vez; luego solo se consulta)
-    var tabla = tablaDeAlturas(puntos, finCorrea);
-    tablaL = tabla.l; tablaY = tabla.y;
-
-    // A qué longitud aparece cada sección: cuando la punta llega
-    // un poco por encima de su contenido
-    revelados = secciones.map(function (s, n) {
-      return { seccion: s, en: n === 0 ? 0 : longitudEnAltura(cajas[n].y - 40), hecho: false };
+    // Reparto por secciones: cada tramo va al <svg> de la sección en la
+    // que empieza
+    var limites = secciones.map(function (s) { return posicion(s).y; });
+    var grupos = [];
+    tramos.forEach(function (t) {
+      var k = 0;
+      while (k + 1 < limites.length && t.a.y >= limites[k + 1]) k++;
+      var ultimo = grupos[grupos.length - 1];
+      if (ultimo && ultimo.k === k) ultimo.tramos.push(t);
+      else grupos.push({ k: k, tramos: [t] });
     });
 
-    trazos.forEach(function (t) {
-      t.style.strokeDasharray = ANIMAR ? (total + ' ' + total) : 'none';
+    var preboda = document.getElementById('preboda');
+    var pp = preboda && !preboda.hidden ? posicion(preboda) : null;
+
+    // Piezas, longitudes y tabla longitud → altura
+    tablaL = [0]; tablaY = [puntos[0].y];
+    var maxY = { v: puntos[0].y };
+    total = 0; finCorrea = 0;
+    grupos.forEach(function (g) {
+      var pieza = crearPieza(g.tramos, ancho, pp);
+      pieza.desde = total;
+      var sinAsa = g.tramos.filter(function (t) { return !t.asa; });
+      if (sinAsa.length) {
+        // (el asa no cuenta para la tabla: se dibuja al final)
+        var proporcion = sinAsa.length === g.tramos.length ? 1 : null;
+        if (proporcion === 1) {
+          muestrear(sinAsa, pieza.largo, total, tablaL, tablaY, maxY);
+          finCorrea = total + pieza.largo;
+        } else {
+          // pieza con el asa: medimos la parte sin asa aparte
+          var prueba = document.createElementNS(NS, 'path');
+          var d = 'M' + pt(sinAsa[0].a);
+          sinAsa.forEach(function (t) { d += ' C' + pt(t.c1) + ' ' + pt(t.c2) + ' ' + pt(t.b); });
+          prueba.setAttribute('d', d);
+          pieza.svg.appendChild(prueba);
+          var l = prueba.getTotalLength();
+          pieza.svg.removeChild(prueba);
+          muestrear(sinAsa, l, total, tablaL, tablaY, maxY);
+          finCorrea = total + l;
+        }
+      }
+      total += pieza.largo;
+      piezas.push(pieza);
     });
   }
 
@@ -418,52 +468,59 @@
   /* ---------------------------------------------------------------
      Dibujo según el scroll
      --------------------------------------------------------------- */
-  var estado = { largo: 0 };
-  var irA = null;
+  var actual = 0;         // largo dibujado ahora
+  var meta = 0;           // largo al que quiere llegar
+  var enMarcha = false;
+  var activa = false;     // ¿ya puede asomar? (con el sobre, al abrirlo)
 
-  function pintar() {
-    var largo = estado.largo;
-    var offset = total - largo;
-    for (var i = 0; i < trazos.length; i++) trazos[i].style.strokeDashoffset = offset;
-
-    // Secciones: aparecen al llegar la punta (y se quedan visibles)
-    for (var j = 0; j < revelados.length; j++) {
-      var r = revelados[j];
-      if (!r.hecho && largo >= r.en) {
-        r.hecho = true;
-        window.revelarSeccion(r.seccion);
-      }
+  // Solo se toca el tramo que cambia (los demás, completos o vacíos)
+  function pintar(largo) {
+    for (var i = 0; i < piezas.length; i++) {
+      var p = piezas[i];
+      var d = Math.max(0, Math.min(p.largo, largo - p.desde));
+      if (Math.abs(d - p.dibujado) < 0.05) continue;
+      p.dibujado = d;
+      var off = p.largo + 1 - d;
+      for (var k = 0; k < p.trazos.length; k++) p.trazos[k].style.strokeDashoffset = off;
     }
   }
 
-  // Objetivo: la punta va un poco por delante del centro de la pantalla
+  // Objetivo: la punta va al 72 % de la altura de la pantalla
   function objetivo() {
     var arriba = window.pageYOffset - posicion(main).y;
-    var y = Math.max(yMinimo, arriba + window.innerHeight * 0.62);
+    var y = Math.max(yMinimo, arriba + window.innerHeight * PUNTA);
     // Al llegar al final de la página, la correa se completa (con el asa)
     var finPagina = window.pageYOffset + window.innerHeight >= document.documentElement.scrollHeight - 4;
     return finPagina ? total : longitudEnAltura(y);
   }
 
-  function alHacerScroll() {
-    if (irA) irA(objetivo());
+  function fotograma() {
+    var diferencia = meta - actual;
+    if (Math.abs(diferencia) < 0.5) {
+      actual = meta;
+      pintar(actual);
+      enMarcha = false;
+      return;
+    }
+    actual += diferencia * SUAVIZADO;
+    pintar(actual);
+    requestAnimationFrame(fotograma);
+  }
+
+  function seguir() {
+    if (!activa) return;
+    meta = objetivo();
+    if (!enMarcha) { enMarcha = true; requestAnimationFrame(fotograma); }
   }
 
   function iniciar() {
     construir();
-    if (!ANIMAR) {
-      // Sin animación: la correa completa desde el principio
-      return;
-    }
-    irA = window.gsap.quickTo(estado, 'largo', { duration: 0.5, ease: 'power2.out', onUpdate: pintar });
-    estado.largo = 0;
-    pintar();
-
+    if (!ANIMAR) return;   // sin animación: la correa completa desde el principio
+    pintar(0);
     function empezar() {
-      irA(objetivo());
-      // Un simple aviso de scroll (pasivo): siempre llega hasta el final
-      // aunque la página crezca al cargar las ilustraciones
-      window.addEventListener('scroll', alHacerScroll, { passive: true });
+      activa = true;
+      seguir();
+      window.addEventListener('scroll', seguir, { passive: true });
     }
     // Con el sobre cerrado, la correa espera a que se abra para asomar
     if (window.SOBRE_CERRADO) {
@@ -473,16 +530,19 @@
     }
   }
 
-  // Recalcular si cambia el tamaño de la pantalla, cargan las letras o
-  // una ilustración (con un pequeño retardo para no repetirlo de más)
+  // Recalcular solo si cambia el ancho de la pantalla o el alto del
+  // contenido (con un pequeño retardo para no repetirlo de más)
   var temporizador;
   window.recalcularCorrea = function () {
     clearTimeout(temporizador);
     temporizador = setTimeout(function () {
-      // Las posiciones han cambiado: también para el dibujo de las ilustraciones
-      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+      var proporcion = total ? actual / total : 0;
       construir();
-      if (ANIMAR) { pintar(); alHacerScroll(); }
+      if (!ANIMAR) return;
+      // se mantiene lo ya dibujado y se sigue desde ahí
+      actual = Math.min(total, proporcion * total);
+      pintar(actual);
+      seguir();
     }, 200);
   };
 
@@ -495,13 +555,22 @@
     window.recalcularCorrea();
   });
 
+  var altoAnterior = 0;
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () {
+      var alto = main.offsetHeight;
+      if (Math.abs(alto - altoAnterior) < 2) return;
+      altoAnterior = alto;
+      window.recalcularCorrea();
+    }).observe(main);
+  }
+
   try {
     iniciar();
   } catch (e) {
-    // Si algo falla, que nunca se quede contenido escondido
-    document.querySelectorAll('main > .seccion').forEach(function (s) { window.revelarSeccion(s); });
+    // Si algo falla, que no quede media correa: fuera
+    quitarPiezas();
   }
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.recalcularCorrea);
-  window.addEventListener('load', window.recalcularCorrea);
 })();
