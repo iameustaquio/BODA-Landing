@@ -13,7 +13,7 @@ js/correa.js        → la correa de Bimbo que se dibuja con el scroll
 data/invitados.js   → las 3 versiones (código, saludo, preboda, idioma)
 data/textos-spanglish.js → textos de la versión spanglish (clave → texto)
 js/vendor/          → GSAP + ScrollTrigger (animaciones), copiados aquí
-fonts/              → tipografías (Archivo, EB Garamond, Homemade Apple)
+fonts/              → tipografías (Archivo, EB Garamond, Homemade Apple, Nothing You Could Do…)
 img/bimbo/          → ilustraciones de Bimbo (01-portada.png … 12-cierre.png)
 img/deco/           → textura de papel (papel.webp y papel-vino.webp)
 img/icono/          → icono «N y E» (pestaña y pantalla de inicio)
@@ -37,7 +37,7 @@ dj/                 → dirección del QR del DJ (sin sobre, directa a la secci�
 
 ## Reglas para futuros cambios
 
-- **Textos de Bimbo:** todo lo que dice Bimbo en primera persona («yo», «me», «mi humana»…) va con la clase `.bimbo` (letra Homemade Apple). Los datos prácticos e informativos van en texto normal (EB Garamond).
+- **Textos de Bimbo:** todo lo que dice Bimbo en primera persona («yo», «me», «mi humana»…) va con la clase `.bimbo` (letra Nothing You Could Do). Los datos prácticos e informativos van en texto normal (EB Garamond).
 - **Spanglish:** cada texto traducible del HTML lleva `data-t="clave"`; su texto en spanglish está en `data/textos-spanglish.js`. Si añades un texto nuevo, ponle su `data-t` y añade la clave allí.
 - **Versión:** al cambiar el CSS o el JS, sube el número `?v=` de `index.html` (en los tres archivos a la vez) para que los móviles no usen la copia vieja guardada en caché.
 
@@ -89,7 +89,7 @@ Las carpetas `vip/` e `inglesitos/` solo contienen una página que redirige al i
 
 ## Prueba de letras para Bimbo
 
-Con `?letra=1`, `?letra=2` o `?letra=3` en la dirección, los textos de Bimbo (`.bimbo`) cambian de letra para compararlas (1 = Nothing You Could Do, 2 = Shadows Into Light Two, 3 = Kalam). Los títulos no cambian. Las letras y su CSS (`css/letras-prueba.css`) solo se descargan en ese modo. Sin `?letra`, todo sigue igual.
+La letra de Bimbo (`.bimbo`) es **Nothing You Could Do** (elegida en la prueba; antes era Homemade Apple, que sigue en los títulos). Para volver a comparar: `?letra=0` (Homemade Apple, la anterior), `?letra=2` (Shadows Into Light Two) o `?letra=3` (Kalam). Los títulos no cambian. Las letras y su CSS (`css/letras-prueba.css`) solo se descargan en ese modo. Sin `?letra`, todo sigue igual.
 
 ## Extras (se usan solos en cuanto existan)
 

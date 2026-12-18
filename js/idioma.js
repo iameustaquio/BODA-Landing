@@ -22,14 +22,15 @@
 
   var html = document.documentElement;
 
-  // Prueba de letras para Bimbo: ?letra=1, 2 o 3 (css/letras-prueba.css,
-  // que solo se descarga en este modo)
+  // Prueba de letras para Bimbo: ?letra=0 (la anterior), 2 o 3
+  // (css/letras-prueba.css, que solo se descarga en este modo). La de
+  // por defecto ya es la 1, Nothing You Could Do.
   var letra = (new URLSearchParams(window.location.search).get('letra') || '').trim();
-  if (/^[123]$/.test(letra)) {
+  if (/^[023]$/.test(letra)) {
     html.classList.add('letra-' + letra);
     var hoja = document.createElement('link');
     hoja.rel = 'stylesheet';
-    hoja.href = 'css/letras-prueba.css?v=25';
+    hoja.href = 'css/letras-prueba.css?v=26';
     document.head.appendChild(hoja);
   }
 
