@@ -22,6 +22,17 @@
 
   var html = document.documentElement;
 
+  // Prueba de letras para Bimbo: ?letra=1, 2 o 3 (css/letras-prueba.css,
+  // que solo se descarga en este modo)
+  var letra = (new URLSearchParams(window.location.search).get('letra') || '').trim();
+  if (/^[123]$/.test(letra)) {
+    html.classList.add('letra-' + letra);
+    var hoja = document.createElement('link');
+    hoja.rel = 'stylesheet';
+    hoja.href = 'css/letras-prueba.css?v=25';
+    document.head.appendChild(hoja);
+  }
+
   // Preparar la aparición del contenido (js/main.js, apartado 3): los
   // bloques empiezan ocultos solo si se va a animar. Por seguridad, si
   // algo fallara, a los 8 s se muestra todo.

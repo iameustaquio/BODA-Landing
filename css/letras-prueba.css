@@ -1,0 +1,64 @@
+/* =================================================================
+   PRUEBA DE LETRAS PARA BIMBO (solo con ?letra=1, 2 o 3)
+   Se carga solo en modo prueba (ver js/idioma.js). Cambia la letra
+   de .bimbo; lo manuscrito de los títulos se queda igual. Tamaño e
+   interlineado ajustados para que cada una ocupe parecido a la actual.
+   ================================================================= */
+@font-face {
+  font-family: 'Nothing You Could Do';
+  src: url("../fonts/nothing-you-could-do.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Shadows Into Light Two';
+  src: url("../fonts/shadows-into-light-two.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Kalam';
+  src: url("../fonts/kalam.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 1 = Nothing You Could Do (la más parecida a la actual) */
+.letra-1 .bimbo {
+  font-family: 'Nothing You Could Do', cursive;
+  font-size: calc(1.28rem * var(--escala-bimbo, 1));
+  line-height: 1.83;
+  letter-spacing: 0.01em;
+}
+
+/* 2 = Shadows Into Light Two (intermedia) */
+.letra-2 .bimbo {
+  font-family: 'Shadows Into Light Two', cursive;
+  font-size: calc(1.4rem * var(--escala-bimbo, 1));
+  line-height: 1.59;
+  letter-spacing: 0.02em;
+}
+
+/* 3 = Kalam (la más legible) */
+.letra-3 .bimbo {
+  font-family: 'Kalam', cursive;
+  font-size: calc(1.3rem * var(--escala-bimbo, 1));
+  line-height: 2.05;
+  letter-spacing: 0;
+}
+
+/* En pantallas grandes, un poco más grandes (como la actual) */
+@media (min-width: 768px) {
+  .letra-1, .letra-2, .letra-3 { --escala-bimbo: 1.087; }
+}
+
+/* El subrayado a mano de las palabras destacadas, a la misma
+   distancia de la línea de escritura que con la letra actual */
+.letra-1 .bimbo strong { background-position: left 0 bottom 0.05em; }
+.letra-2 .bimbo strong { background-position: left 0 bottom 0; }
+.letra-3 .bimbo strong { background-position: left 0 bottom 0.18em; }

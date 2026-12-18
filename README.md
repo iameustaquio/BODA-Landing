@@ -87,6 +87,10 @@ Las carpetas `vip/` e `inglesitos/` solo contienen una página que redirige al i
 - Si cambias el Apps Script y lo vuelves a implantar como versión nueva, la dirección /exec no cambia. Si creas una implantación nueva, pega la nueva en `urlDJ`.
 - `?fecha=2027-05-22T15:00` muestra el botón «Pedir una canción» arriba; desde el domingo 23 (`?fecha=2027-05-23`) se oculta el buscador y queda la lista «Lo que pedisteis».
 
+## Prueba de letras para Bimbo
+
+Con `?letra=1`, `?letra=2` o `?letra=3` en la dirección, los textos de Bimbo (`.bimbo`) cambian de letra para compararlas (1 = Nothing You Could Do, 2 = Shadows Into Light Two, 3 = Kalam). Los títulos no cambian. Las letras y su CSS (`css/letras-prueba.css`) solo se descargan en ese modo. Sin `?letra`, todo sigue igual.
+
 ## Extras (se usan solos en cuanto existan)
 
 - `img/deco/lacre.png` → el lacre del sobre.
