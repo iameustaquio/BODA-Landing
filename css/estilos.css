@@ -1108,20 +1108,6 @@ html.sin-sobre .sobre {
   text-align: center;
 }
 
-.sobre__saltar {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 0.5rem);
-  right: calc(env(safe-area-inset-right) + 0.5rem);
-  min-height: 2.75rem;
-  padding: 0 0.9rem;
-  border: 0;
-  background: none;
-  color: inherit;
-  opacity: 0.6;
-  cursor: pointer;
-  font-size: 0.7rem;
-}
-
 /* -----------------------------------------------------------------
    MODO «HOY ES EL DÍA» (ver js/dia.js)
    ----------------------------------------------------------------- */

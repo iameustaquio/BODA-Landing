@@ -42,16 +42,16 @@
   <link rel="preload" href="fonts/nothing-you-could-do.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/deco/papel.webp" as="image" type="image/webp">
 
-  <!-- ?v=29: número de versión. Súbelo cada vez que cambies el CSS o el JS
+  <!-- ?v=30: número de versión. Súbelo cada vez que cambies el CSS o el JS
        para que los móviles no usen la copia vieja guardada en caché -->
-  <link rel="stylesheet" href="css/estilos.css?v=29">
+  <link rel="stylesheet" href="css/estilos.css?v=30">
 
   <!-- Versión del invitado (?i=CODIGO) e idioma: se decide aquí, antes de
        pintar nada, para que la versión spanglish no parpadee en español -->
-  <script src="data/invitados.js?v=29"></script>
+  <script src="data/invitados.js?v=30"></script>
   <!-- Ajustes (p. ej. la dirección del Apps Script del DJ) -->
-  <script src="data/config.js?v=29"></script>
-  <script src="js/idioma.js?v=29"></script>
+  <script src="data/config.js?v=30"></script>
+  <script src="js/idioma.js?v=30"></script>
 </head>
 <body>
   <!-- ============================================================
@@ -60,7 +60,6 @@
        Si existe img/deco/lacre.png, se usa en lugar del lacre dibujado.
        ============================================================ -->
   <div id="sobre" class="sobre">
-    <button type="button" class="sobre__saltar etiqueta" data-t="sobre.saltar" hidden>Saltar</button>
     <div class="sobre__escena">
       <div class="sobre__tarjeta" aria-hidden="true">
         <span class="sobre__iniciales">N y E</span>
@@ -82,7 +81,7 @@
     <p class="sobre__ayuda etiqueta" data-t="sobre.ayuda">Toca el lacre para abrir</p>
   </div>
   <noscript><style>#sobre { display: none; } html { overflow: auto !important; }</style></noscript>
-  <script src="js/sobre.js?v=29"></script>
+  <script src="js/sobre.js?v=30"></script>
 
 
   <main>
@@ -454,10 +453,10 @@
   </main>
 
   <!-- Textos de la versión spanglish (se carga antes que la lógica) -->
-  <script src="data/textos-spanglish.js?v=29"></script>
+  <script src="data/textos-spanglish.js?v=30"></script>
 
   <!-- Modo «hoy es el día» (según la fecha en España) -->
-  <script src="js/dia.js?v=29"></script>
+  <script src="js/dia.js?v=30"></script>
 
   <!-- GSAP 3.12.7 + ScrollTrigger para las animaciones de scroll
        (copiados en js/vendor para no depender de otra web al abrir) -->
@@ -465,18 +464,18 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
 
   <!-- Lógica de la página -->
-  <script src="js/main.js?v=29"></script>
+  <script src="js/main.js?v=30"></script>
 
   <!-- Detalles de Bimbo (algo escondido) -->
-  <script src="js/bimbo.js?v=29"></script>
+  <script src="js/bimbo.js?v=30"></script>
 
   <!-- Pídele al DJ (reproductor, buscador y peticiones) -->
-  <script src="js/dj.js?v=29"></script>
+  <script src="js/dj.js?v=30"></script>
 
   <!-- El borde rasgado de la preboda (antes que la correa, que lo usa) -->
-  <script src="js/papel.js?v=29"></script>
+  <script src="js/papel.js?v=30"></script>
 
   <!-- La correa de Bimbo (se dibuja con el scroll) -->
-  <script src="js/correa.js?v=29"></script>
+  <script src="js/correa.js?v=30"></script>
 </body>
 </html>

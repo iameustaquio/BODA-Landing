@@ -7,7 +7,6 @@
    (una sola línea de tiempo de GSAP de ~2 s, ver abajo). No se abre
    hasta que la letra y la ilustración de la portada están listas.
    - ?sobre=no: sin sobre (lo decide js/idioma.js).
-   - Quien ya lo abrió antes en este móvil ve además "Saltar".
    - Si existe img/deco/lacre.png, se usa como lacre.
    - Con "reducir movimiento": un simple fundido.
    Mientras tanto, la página de detrás ya va cargando (letras e
@@ -35,17 +34,12 @@
   var bolsillo = sobre.querySelector('.sobre__bolsillo');
   var mitades = sobre.querySelectorAll('.sobre__mitad');
   var ayuda = sobre.querySelector('.sobre__ayuda');
-  var saltar = sobre.querySelector('.sobre__saltar');
 
   // A quién va dirigido
   var nombre = document.getElementById('sobre-nombre');
   if (nombre && window.INVITADO_ACTUAL && window.INVITADO_ACTUAL.para) {
     nombre.textContent = window.INVITADO_ACTUAL.para;
   }
-
-  // ¿Ya lo abrió alguna vez en este móvil? → botón "Saltar"
-  var CLAVE = 'boda-sobre-abierto';
-  try { if (localStorage.getItem(CLAVE)) saltar.hidden = false; } catch (e) {}
 
   // Lacre dibujado por Natalia/Eustaquio, si existe
   var png = new Image();
@@ -105,13 +99,12 @@
     }
     window.SOBRE_CERRADO = false;
     window.scrollTo(0, 0);
-    try { localStorage.setItem(CLAVE, '1'); } catch (e) {}
     // La correa y el scroll empiezan ahora
     document.dispatchEvent(new CustomEvent('sobre:abierto'));
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   }
 
-  // "Saltar" y "reducir movimiento": un fundido simple
+  // "Reducir movimiento": un fundido simple
   function fundido(duracion) {
     sobre.style.transition = 'opacity ' + duracion + 's ease';
     sobre.style.opacity = '0';
@@ -154,7 +147,7 @@
     // 1) El lacre se parte en dos y cae
     tl.to(mitades[0], { x: -10, y: 130, rotation: -30, opacity: 0, duration: 0.4, ease: 'power2.in' }, 0)
       .to(mitades[1], { x: 12, y: 140, rotation: 26, opacity: 0, duration: 0.4, ease: 'power2.in' }, 0.02)
-      .to([ayuda, saltar], { opacity: 0, duration: 0.2, ease: 'power1.out' }, 0);
+      .to(ayuda, { opacity: 0, duration: 0.2, ease: 'power1.out' }, 0);
 
     // 2) La solapa se abre en 3D (a mitad de giro pasa por detrás de la tarjeta)
     tl.to(solapa, { rotationX: 180, duration: 0.6, ease: 'power2.inOut' }, 0.25)
@@ -177,10 +170,4 @@
 
   escena.addEventListener('click', abrir);
   lacre.addEventListener('click', function (e) { e.stopPropagation(); abrir(); });
-  saltar.addEventListener('click', function (e) {
-    e.stopPropagation();
-    if (abierto) return;
-    abierto = true;
-    fundido(0.3);
-  });
 })();

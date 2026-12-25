@@ -90,7 +90,6 @@ window.TEXTOS_SPANGLISH = {
   // SOBRE DE ENTRADA
   'sobre.para': 'To:',
   'sobre.ayuda': 'Tap the seal to open',
-  'sobre.saltar': 'Skip',
 
   // MODO «HOY ES EL DÍA»
   'portada.casados': 'se han casado',
