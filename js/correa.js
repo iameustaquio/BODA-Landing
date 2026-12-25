@@ -206,7 +206,7 @@
 
   // Un <svg> para un grupo de tramos (coordenadas de toda la página:
   // el viewBox empieza en la altura del primer tramo)
-  function crearPieza(tramos, ancho, preboda) {
+  function crearPieza(tramos, ancho, vinos) {
     var y0 = Infinity, y1 = -Infinity;
     tramos.forEach(function (t) {
       [t.a, t.c1, t.c2, t.b].forEach(function (p) { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
@@ -236,24 +236,27 @@
     var trazos = [trazo('correa__fuera'), trazo('correa__dentro')];
     trazos.forEach(function (t) { svg.appendChild(t); });
 
-    // En la preboda: una copia en crema, recortada al vino
-    if (preboda && preboda.y < y1 && preboda.y + preboda.h > y0) {
+    // En los bloques vino (preboda y cierre): una copia en crema,
+    // recortada a ellos
+    var tocadas = vinos.filter(function (v) { return v.y < y1 && v.y + v.h > y0; });
+    if (tocadas.length) {
       var id = 'correa-recorte-' + (++contador);
       var defs = document.createElementNS(NS, 'defs');
       var clip = document.createElementNS(NS, 'clipPath');
       clip.setAttribute('id', id);
-      var forma = document.createElementNS(NS, 'path');
-      var y2 = preboda.y + preboda.h;
-      var rasgado = preboda.rasgado;
-      if (rasgado) {
-        // el mismo borde rasgado que el papel vino (ver js/papel.js)
-        var orilla = rasgado.arriba.map(function (p) { return p[0] + ' ' + (preboda.y + p[1]); });
-        orilla = orilla.concat(rasgado.abajo.map(function (p) { return p[0] + ' ' + (y2 - p[1]); }).reverse());
-        forma.setAttribute('d', 'M' + orilla.join('L') + 'Z');
-      } else {
-        forma.setAttribute('d', 'M0 ' + preboda.y + 'H' + ancho + 'V' + y2 + 'H0Z');
-      }
-      clip.appendChild(forma);
+      tocadas.forEach(function (v) {
+        var forma = document.createElementNS(NS, 'path');
+        var y2 = v.y + v.h;
+        if (v.rasgado) {
+          // el mismo borde rasgado que el papel vino (ver js/papel.js)
+          var orilla = v.rasgado.arriba.map(function (p) { return p[0] + ' ' + (v.y + p[1]); });
+          orilla = orilla.concat(v.rasgado.abajo.map(function (p) { return p[0] + ' ' + (y2 - p[1]); }).reverse());
+          forma.setAttribute('d', 'M' + orilla.join('L') + 'Z');
+        } else {
+          forma.setAttribute('d', 'M0 ' + v.y + 'H' + ancho + 'V' + y2 + 'H0Z');
+        }
+        clip.appendChild(forma);
+      });
       defs.appendChild(clip);
       svg.insertBefore(defs, svg.firstChild);
       var g = document.createElementNS(NS, 'g');
@@ -423,16 +426,20 @@
       else grupos.push({ k: k, tramos: [t] });
     });
 
-    var preboda = document.getElementById('preboda');
-    var pp = preboda && !preboda.hidden ? posicion(preboda) : null;
-    if (pp && window.rasgarPapel) pp.rasgado = window.rasgarPapel(preboda, ancho);
+    var vinos = secciones.filter(function (s) {
+      return s.classList.contains('seccion--invertida');
+    }).map(function (s) {
+      var v = posicion(s);
+      if (window.rasgarPapel) v.rasgado = window.rasgarPapel(s, ancho);
+      return v;
+    });
 
     // Piezas, longitudes y tabla longitud → altura
     tablaL = [0]; tablaY = [puntos[0].y];
     var maxY = { v: puntos[0].y };
     total = 0; finCorrea = 0;
     grupos.forEach(function (g) {
-      var pieza = crearPieza(g.tramos, ancho, pp);
+      var pieza = crearPieza(g.tramos, ancho, vinos);
       pieza.desde = total;
       var sinAsa = g.tramos.filter(function (t) { return !t.asa; });
       if (sinAsa.length) {
@@ -478,6 +485,7 @@
   var actual = 0;         // largo dibujado ahora
   var meta = 0;           // largo al que quiere llegar
   var enMarcha = false;
+  var completa = false;   // ya se llegó al final: se queda dibujada
   var activa = false;     // ¿ya puede asomar? (con el sobre, al abrirlo)
 
   // Solo se toca el tramo que cambia (los demás, completos o vacíos)
@@ -494,11 +502,19 @@
 
   // Objetivo: la punta va al 72 % de la altura de la pantalla
   function objetivo() {
+    if (completa) return total;
     var arriba = window.pageYOffset - posicion(main).y;
     var y = Math.max(yMinimo, arriba + window.innerHeight * PUNTA);
-    // Al llegar al final de la página, la correa se completa (con el asa)
-    var finPagina = window.pageYOffset + window.innerHeight >= document.documentElement.scrollHeight - 4;
-    return finPagina ? total : longitudEnAltura(y);
+    // Al llegar al final de la página, la correa se completa (con el
+    // asa) y ya no se recoge aunque el invitado vuelva a subir
+    completa = window.pageYOffset + window.innerHeight >= document.documentElement.scrollHeight - 60;
+    return completa ? total : longitudEnAltura(y);
+  }
+
+  // Con la correa ya entera, Bimbo estampa su huella bajo la firma
+  function estampar() {
+    var huella = document.getElementById('huella');
+    if (huella) huella.classList.add('huella--puesta');
   }
 
   function fotograma() {
@@ -507,6 +523,7 @@
       actual = meta;
       pintar(actual);
       enMarcha = false;
+      if (completa) estampar();
       return;
     }
     actual += diferencia * SUAVIZADO;
@@ -547,7 +564,7 @@
       construir();
       if (!ANIMAR) return;
       // se mantiene lo ya dibujado y se sigue desde ahí
-      actual = Math.min(total, proporcion * total);
+      actual = completa ? total : Math.min(total, proporcion * total);
       pintar(actual);
       seguir();
     }, 200);
@@ -577,6 +594,7 @@
   } catch (e) {
     // Si algo falla, que no quede media correa: fuera
     quitarPiezas();
+    estampar();
   }
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(window.recalcularCorrea);

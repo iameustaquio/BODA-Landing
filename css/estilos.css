@@ -204,7 +204,7 @@ main {
 .seccion--centro .contenido { text-align: center; }
 .seccion--izq .contenido    { text-align: left; }
 
-/* Sección invertida (preboda): fondo vino de lado a lado, todo en blanco
+/* Secciones invertidas (preboda y cierre): fondo vino de lado a lado, todo en blanco
    roto. Los bordes de arriba y de abajo van rasgados como papel roto a
    mano: ::before es la fibra clara del canto y ::after el papel vino.
    La forma la calcula js/papel.js (sin ella, el corte es recto). */
@@ -425,6 +425,47 @@ main {
 
 .firma {
   margin-top: 1.5rem;
+}
+
+/* El cierre: el 22 a lo grande, como una contraportada */
+#cierre .titulo .caps {
+  font-size: 2.15em;
+  line-height: 0.86;
+}
+
+#cierre .titulo {
+  margin-bottom: 1.5rem;
+}
+
+#cierre .subtitulo {
+  margin-bottom: 1rem;
+}
+
+/* Que no asome una línea de papel al final de la página */
+#cierre {
+  margin-bottom: -1px;
+}
+
+/* La huella de Bimbo bajo la firma: la misma del lacre. Se estampa una
+   vez, cuando la correa llega al final (ver js/correa.js) */
+.huella {
+  display: block;
+  width: 4.75rem;
+  height: 4.75rem;
+  margin: 1.5rem auto 0;
+  fill: currentColor;
+  transform: rotate(14deg);
+}
+
+.animar .huella {
+  opacity: 0;
+  transform: rotate(4deg) scale(1.9);
+}
+
+.animar .huella--puesta {
+  opacity: 1;
+  transform: rotate(14deg);
+  transition: opacity 0.16s ease-in 0.2s, transform 0.32s cubic-bezier(.5, 0, .3, 1.35) 0.2s;
 }
 
 /* Carita sonriente garabateada por Bimbo al final de una frase.

@@ -1,7 +1,7 @@
 /* ===================================================================
-   EL PAPEL RASGADO DE LA PREBODA
-   Los bordes de arriba y de abajo del bloque vino son irregulares,
-   como papel de algodón roto a mano. El recorte se calcula aquí una
+   EL PAPEL RASGADO DE LOS BLOQUES VINO (preboda y cierre)
+   Sus bordes son irregulares, como papel de algodón roto a mano (en
+   el cierre solo el de arriba: abajo se acaba la página). El recorte se calcula aquí una
    sola vez por ancho de pantalla y se pasa al CSS en dos variables
    (ver .seccion--invertida en css/estilos.css):
      --rasgado        → la forma del papel vino
@@ -49,7 +49,9 @@
 
   // Rasga la sección y devuelve la forma para el recorte de la correa
   window.rasgarPapel = function (seccion, ancho) {
-    var arriba = borde(ancho, 41), abajo = borde(ancho, 97);
+    var esCierre = seccion.id === 'cierre';
+    var arriba = borde(ancho, esCierre ? 63 : 41);
+    var abajo = esCierre ? [[0, 0, 0], [9999, 0, 0]] : borde(ancho, 97);
     seccion.style.setProperty('--rasgado', poligono(arriba, abajo, 1));
     seccion.style.setProperty('--rasgado-canto', poligono(arriba, abajo, 2));
     return { arriba: arriba, abajo: abajo };
