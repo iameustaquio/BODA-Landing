@@ -22,8 +22,8 @@
   <meta property="og:title" content="Natalia &amp; Eustaquio se casan">
   <meta property="og:description" content="22 · 05 · 2027 · Badajoz. Bimbo os lo cuenta todo aquí 🐾">
   <meta property="og:url" content="https://iameustaquio.github.io/BODA-Landing/">
-  <meta property="og:image" content="https://iameustaquio.github.io/BODA-Landing/img/og-preview.jpg">
-  <meta property="og:image:secure_url" content="https://iameustaquio.github.io/BODA-Landing/img/og-preview.jpg">
+  <meta property="og:image" content="https://iameustaquio.github.io/BODA-Landing/img/og-preview.jpg?v=2">
+  <meta property="og:image:secure_url" content="https://iameustaquio.github.io/BODA-Landing/img/og-preview.jpg?v=2">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -38,21 +38,21 @@
   <!-- Precarga de lo que se ve nada más abrir: las letras de la portada
        y la textura del papel -->
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/cormorant-light.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="fonts/italiana.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="fonts/homemade-apple.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/nothing-you-could-do.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/deco/papel.webp" as="image" type="image/webp">
 
-  <!-- ?v=32: número de versión. Súbelo cada vez que cambies el CSS o el JS
+  <!-- ?v=33: número de versión. Súbelo cada vez que cambies el CSS o el JS
        para que los móviles no usen la copia vieja guardada en caché -->
-  <link rel="stylesheet" href="css/estilos.css?v=32">
+  <link rel="stylesheet" href="css/estilos.css?v=33">
 
   <!-- Versión del invitado (?i=CODIGO) e idioma: se decide aquí, antes de
        pintar nada, para que la versión spanglish no parpadee en español -->
-  <script src="data/invitados.js?v=32"></script>
+  <script src="data/invitados.js?v=33"></script>
   <!-- Ajustes (p. ej. la dirección del Apps Script del DJ) -->
-  <script src="data/config.js?v=32"></script>
-  <script src="js/idioma.js?v=32"></script>
+  <script src="data/config.js?v=33"></script>
+  <script src="js/idioma.js?v=33"></script>
 </head>
 <body>
   <!-- ============================================================
@@ -82,7 +82,7 @@
     <p class="sobre__ayuda etiqueta" data-t="sobre.ayuda">Toca el lacre para abrir</p>
   </div>
   <noscript><style>#sobre { display: none; } html { overflow: auto !important; }</style></noscript>
-  <script src="js/sobre.js?v=32"></script>
+  <script src="js/sobre.js?v=33"></script>
 
 
   <main>
@@ -374,6 +374,22 @@
         </div>
         <p class="bimbo anima" id="dj-despues" hidden><span data-t="dj.despues">Esto es lo que sonó. O lo que debió sonar.</span></p>
 
+        <!-- El buscador, antes que el reproductor: es lo primero que hay que usar -->
+        <div class="dj__buscador anima" id="dj-buscador">
+          <label class="dj__etiqueta" for="dj-busca" data-t="dj.etiqueta">Añade aquí tu canción</label>
+          <div class="dj__campo" id="dj-campo">
+            <input type="search" id="dj-busca" placeholder="Busca una canción o un artista"
+                   autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+            <button type="button" class="dj__lupa" id="dj-lupa" aria-label="Buscar">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.4 3.6c4-.2 6.9 2.8 6.9 6.700s-3 6.9-6.8 6.9-6.9-3-6.9-6.8 2.9-6.6 6.8-6.8zM15.6 15.7c1.700 1.600 3.200 3.100 4.900 4.900"/></svg>
+            </button>
+          </div>
+          <p class="etiqueta dj__buscando" id="dj-buscando" aria-live="polite" hidden></p>
+          <ol class="dj__resultados" id="dj-resultados"></ol>
+          <p class="bimbo dj__aviso" id="dj-sin-resultados" hidden><span data-t="dj.sinresultados">No la encuentro. Prueba con el nombre del artista.</span></p>
+          <p class="bimbo dj__aviso" id="dj-fallo" aria-live="polite" hidden><span data-t="dj.error">Se me ha enredado el cable de los cascos. Prueba otra vez.</span></p>
+        </div>
+
         <!-- El reproductor (lo dibuja js/dj.js) -->
         <div class="cd anima" id="cd"></div>
 
@@ -385,17 +401,6 @@
           <button type="button" class="boton boton--grande" id="dj-pedir" data-t="dj.pedir">Pedírsela al DJ</button>
         </p>
         <p class="bimbo dj__mensaje" id="dj-mensaje" aria-live="polite"></p>
-
-        <div class="dj__buscador anima" id="dj-buscador">
-          <label class="dj__campo">
-            <span class="oculto" data-t="dj.placeholder">Busca una canción o un artista</span>
-            <input type="search" id="dj-busca" placeholder="Busca una canción o un artista"
-                   autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-          </label>
-        <p class="etiqueta dj__buscando" id="dj-buscando" aria-live="polite" hidden></p>
-        <ol class="dj__resultados" id="dj-resultados"></ol>
-          <p class="bimbo dj__aviso" id="dj-sin-resultados" hidden><span data-t="dj.sinresultados">No la encuentro. Prueba con el nombre del artista.</span></p>
-        </div>
 
         <details class="dj__lista anima" id="dj-lista">
           <summary class="etiqueta">
@@ -455,10 +460,10 @@
   </main>
 
   <!-- Textos de la versión spanglish (se carga antes que la lógica) -->
-  <script src="data/textos-spanglish.js?v=32"></script>
+  <script src="data/textos-spanglish.js?v=33"></script>
 
   <!-- Modo «hoy es el día» (según la fecha en España) -->
-  <script src="js/dia.js?v=32"></script>
+  <script src="js/dia.js?v=33"></script>
 
   <!-- GSAP 3.12.7 + ScrollTrigger para las animaciones de scroll
        (copiados en js/vendor para no depender de otra web al abrir) -->
@@ -466,18 +471,18 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
 
   <!-- Lógica de la página -->
-  <script src="js/main.js?v=32"></script>
+  <script src="js/main.js?v=33"></script>
 
   <!-- Detalles de Bimbo (algo escondido) -->
-  <script src="js/bimbo.js?v=32"></script>
+  <script src="js/bimbo.js?v=33"></script>
 
   <!-- Pídele al DJ (reproductor, buscador y peticiones) -->
-  <script src="js/dj.js?v=32"></script>
+  <script src="js/dj.js?v=33"></script>
 
   <!-- El borde rasgado de la preboda (antes que la correa, que lo usa) -->
-  <script src="js/papel.js?v=32"></script>
+  <script src="js/papel.js?v=33"></script>
 
   <!-- La correa de Bimbo (se dibuja con el scroll) -->
-  <script src="js/correa.js?v=32"></script>
+  <script src="js/correa.js?v=33"></script>
 </body>
 </html>

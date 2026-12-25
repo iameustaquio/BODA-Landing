@@ -98,6 +98,8 @@ window.TEXTOS_SPANGLISH = {
   'dj.bimbo1': 'El DJ soy yo. Bueno, el DJ es otro, pero las peticiones me las pasáis a mí. Find your song, listen to it and send it to me so I can add it to the playlist.',
   'dj.bimbo2': 'Nobody knows who asks for what. Así que no tengáis vergüenza en pedir.',
   'dj.despues': 'This is what played. Or what should have.',
+  'dj.etiqueta': 'Add your song here',
+  'dj.buscar': 'Search',
   'dj.placeholder': 'Search a song or an artist',
   'dj.buscando': 'Searching…',
   'dj.pedir': 'Ask the DJ',

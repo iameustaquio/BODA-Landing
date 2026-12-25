@@ -434,9 +434,10 @@
     estadoBotonPedir((opciones && opciones.pedida) || pedidas.indexOf(String(c.trackId)) >= 0);
     decir('');
 
-    // Si el reproductor no se ve, lo acercamos
-    var caja = cd.getBoundingClientRect();
-    if (opciones && opciones.acercar && (caja.top < 0 || caja.bottom > window.innerHeight)) {
+    // Elegida la canción, los resultados se recogen (el reproductor queda
+    // justo debajo del buscador) y se acerca el reproductor con su botón
+    if (opciones && opciones.acercar) {
+      listaResultados.innerHTML = '';
       cd.scrollIntoView({ behavior: reducir ? 'auto' : 'smooth', block: 'start' });
     }
     recalcular();
@@ -455,6 +456,7 @@
     if (!b) return;
     clic();
     var n = +b.dataset.boton;
+    if (!actual) { campo.focus(); return; }   // sin canción: al buscador
     if (n === 1) { if (audio.paused) reproducir(); else pausar(); }
     else if (n === 2) parar();
     else if (lista.length) {
@@ -468,6 +470,9 @@
      --------------------------------------------------------------- */
   var resultados = [];
   var espera = null;
+  var falloBusqueda = $('dj-fallo');
+  var lupa = $('dj-lupa');
+  lupa.setAttribute('aria-label', T('dj.buscar', 'Buscar'));
   var busquedaActual = 0;     // cada búsqueda lleva un número; solo vale la última
   var cache = {};             // resultados ya buscados, por texto
   var buscando = $('dj-buscando');
@@ -635,6 +640,7 @@
     var n = ++busquedaActual;
     if (cancelarIntento) { cancelarIntento(); cancelarIntento = null; }
     decir('');
+    falloBusqueda.hidden = true;
     buscando.hidden = true;
     if (texto.length < 2) {
       sinResultados.hidden = true;
@@ -654,7 +660,8 @@
       sinResultados.hidden = true;
       resultados = [];
       pintarResultados();
-      decir(T('dj.error', 'Se me ha enredado el cable de los cascos. Prueba otra vez.'));
+      falloBusqueda.hidden = false;
+      recalcular();
     });
   }
 
@@ -665,6 +672,42 @@
   campo.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); clearTimeout(espera); buscar(); campo.blur(); }
   });
+  // La lupa: busca lo escrito o, si no hay nada, lleva al campo
+  lupa.addEventListener('click', function () {
+    if (campo.value.trim().length < 2) { campo.focus(); return; }
+    clearTimeout(espera);
+    buscar();
+    campo.blur();
+  });
+
+  /* Mientras nadie escribe, el campo va tecleando ejemplos solo: así se
+     entiende sin explicaciones que ahí se escriben canciones. Se para al
+     tocarlo, si la sección no se ve o con "reducir movimiento". */
+  var EJEMPLOS = ['Estopa', 'Dancing Queen', 'Rosalía', 'Paquito el Chocolatero', 'Los Delinqüentes'];
+  var fijo = campo.placeholder;
+  var relojEjemplos = null, ejemplo = 0, letras = 0, borrando = false;
+  function teclear() {
+    var texto = EJEMPLOS[ejemplo];
+    letras += borrando ? -1 : 1;
+    campo.placeholder = texto.slice(0, letras) + '|';
+    var pausa = borrando ? 40 : 95;
+    if (!borrando && letras === texto.length) { borrando = true; pausa = 1700; }
+    else if (borrando && letras === 0) { borrando = false; ejemplo = (ejemplo + 1) % EJEMPLOS.length; pausa = 450; }
+    relojEjemplos = setTimeout(teclear, pausa);
+  }
+  function ejemplos(encender) {
+    clearTimeout(relojEjemplos);
+    relojEjemplos = null;
+    if (encender && document.activeElement !== campo) relojEjemplos = setTimeout(teclear, 500);
+    else { letras = 0; borrando = false; campo.placeholder = fijo; }
+  }
+  if (!reducir && 'IntersectionObserver' in window) {
+    var aLaVista = false;
+    new IntersectionObserver(function (e) { aLaVista = e[0].isIntersecting; ejemplos(aLaVista); }).observe(campo);
+    campo.addEventListener('focus', function () { ejemplos(false); });
+    campo.addEventListener('blur', function () { ejemplos(aLaVista); });
+  }
+
   // Que el teclado del móvil no tape el campo
   campo.addEventListener('focus', function () {
     setTimeout(function () { campo.scrollIntoView({ block: 'center', behavior: reducir ? 'auto' : 'smooth' }); }, 350);
@@ -699,6 +742,7 @@
       clearTimeout(reloj);
       if (!res || !res.ok) { fallo(); return; }
       guardarPedida(id);
+      campo.value = '';   // listo para pedir otra
       if (actual === c) estadoBotonPedir(true);
       if (res.repetida) {
         decir(T('dj.repetida', 'Esa ya la había pedido alguien. Ya van {N}.').replace('{N}', res.veces));
