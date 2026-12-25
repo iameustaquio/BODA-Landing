@@ -60,9 +60,11 @@
 
   /* ---------------------------------------------------------------
      1. EL REPRODUCTOR
-     viewBox 340 × 300: cuerpo casi redondo, bisagra arriba, tapa con
-     ventana redonda (se ve el disco), pantalla LCD y cuatro botones
-     en el borde delantero, y el cable de los cascos por la derecha.
+     viewBox 360 × 408. Un reproductor portátil visto desde arriba:
+     cuerpo redondo por detrás y recto por delante (así la pantalla y
+     los cuatro botones caben enteros en el frontal), tapa redonda con
+     ventana, el disco dentro y los auriculares enchufados al lado.
+     Todo va centrado en el mismo eje (CX).
      --------------------------------------------------------------- */
   var semilla = 11;
   function azar() { semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647 * 2 - 1; }
@@ -79,75 +81,129 @@
     return d + 'Z';
   }
 
-  // Círculo (o "casi círculo", con exponente > 2) con temblor de mano
-  function forma(cx, cy, a, b, exponente, puntos, temblor) {
-    var p = [];
-    for (var i = 0; i < puntos; i++) {
-      var t = i / puntos * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
-      var k = 2 / exponente;
-      var x = Math.sign(c) * Math.pow(Math.abs(c), k), y = Math.sign(s) * Math.pow(Math.abs(s), k);
-      p.push({ x: cx + a * x + azar() * temblor, y: cy + b * y + azar() * temblor });
+  // Círculo con un temblor de mano muy leve
+  function circulo(cx, cy, r, temblor) {
+    var p = [], n = 20;
+    for (var i = 0; i < n; i++) {
+      var t = i / n * Math.PI * 2, k = r + azar() * temblor;
+      p.push({ x: cx + k * Math.cos(t), y: cy + k * Math.sin(t) });
     }
     return cerrada(p);
   }
-  function circulo(cx, cy, r, temblor) { return forma(cx, cy, r, r, 2, 18, temblor); }
 
-  // Línea con un poco de temblor (pasando por puntos intermedios)
-  function linea(x1, y1, x2, y2, temblor) {
-    var mx = (x1 + x2) / 2 + azar() * temblor, my = (y1 + y2) / 2 + azar() * temblor;
-    return 'M' + r1(x1) + ',' + r1(y1) + ' Q' + r1(mx) + ',' + r1(my) + ' ' + r1(x2) + ',' + r1(y2);
+  // Rectángulo de esquinas redondeadas, centrado en (cx, cy)
+  function pastilla(cx, cy, an, al, r) {
+    var x = cx - an / 2, y = cy - al / 2;
+    return 'M' + (x + r) + ',' + y + 'h' + (an - 2 * r) + 'q' + r + ',0 ' + r + ',' + r + 'v' + (al - 2 * r) +
+      'q0,' + r + ' ' + (-r) + ',' + r + 'h' + (2 * r - an) + 'q' + (-r) + ',0 ' + (-r) + ',' + (-r) +
+      'v' + (2 * r - al) + 'q0,' + (-r) + ' ' + r + ',' + (-r) + 'Z';
   }
 
-  var CX = 160, CY = 124, R_VENTANA = 80;          // ventana de la tapa
-  var BOTONES_X = [91, 137, 183, 229], BOTONES_Y = 266;
+  function polar(r, grados) {
+    var t = grados * Math.PI / 180;
+    return r1(CX + r * Math.cos(t)) + ',' + r1(CY + r * Math.sin(t));
+  }
+  function arco(r, desde, hasta) {
+    return 'M' + polar(r, desde) + ' A' + r + ',' + r + ' 0 0 ' + (hasta > desde ? 1 : 0) + ' ' + polar(r, hasta);
+  }
+
+  var ANCHO = 360, ALTO = 408;
+  var CX = 172, CY = 156;                                   // eje del disco
+  var R_CUERPO = 146, R_TAPA = 128, R_VENTANA = 100, R_DISCO = 95;
+  // Los botones siguen la curva de la tapa, a los lados de la pantalla
+  var BOTONES = [{ x: 54, y: 294 }, { x: 103, y: 308 }, { x: 241, y: 308 }, { x: 290, y: 294 }];
+  var LCD = { x: CX, y: 311, an: 88, al: 30 };
+
+  // Contorno del cuerpo: medio círculo detrás, frontal ancho delante
+  function cuerpo(dy) {
+    var iz = CX - R_CUERPO, de = CX + R_CUERPO, y = CY + dy, ab = 340 + dy;
+    return 'M' + iz + ',' + y + ' A' + R_CUERPO + ',' + R_CUERPO + ' 0 0 1 ' + de + ',' + y +
+      ' C' + (de + 1) + ',' + (y + 50) + ' ' + (de - 1) + ',' + (y + 90) + ' ' + de + ',' + (ab - 46) +
+      ' C' + de + ',' + (ab - 14) + ' ' + (de - 18) + ',' + (ab - 5) + ' ' + (de - 48) + ',' + (ab - 3) +
+      ' C' + (CX + 50) + ',' + (ab + 1) + ' ' + (CX - 50) + ',' + (ab + 1) + ' ' + (iz + 48) + ',' + (ab - 3) +
+      ' C' + (iz + 18) + ',' + (ab - 5) + ' ' + iz + ',' + (ab - 14) + ' ' + iz + ',' + (ab - 46) +
+      ' C' + (iz + 1) + ',' + (y + 90) + ' ' + (iz - 1) + ',' + (y + 50) + ' ' + iz + ',' + y + 'Z';
+  }
 
   function dibujarReproductor() {
     var surcos = '';
-    [30, 42, 54, 66].forEach(function (r) {
-      surcos += '<path class="cd__surco" d="' + circulo(CX, CY, r, 0.5) + '"/>';
+    [36, 50, 64, 78].forEach(function (r) {
+      surcos += '<path class="cd__surco" d="' + circulo(CX, CY, r, 0.3) + '"/>';
     });
+    // Estrías de agarre a los dos lados de la tapa
+    var estrias = '';
+    for (var g = -24; g <= 24; g += 4) {
+      estrias += 'M' + polar(R_TAPA - 10, g) + 'L' + polar(R_TAPA - 4, g) +
+        'M' + polar(R_TAPA - 10, 180 + g) + 'L' + polar(R_TAPA - 4, 180 + g);
+    }
+    // Las tres bolitas que sujetan el disco al eje
+    var bolitas = [-90, 30, 150].map(function (a) {
+      var p = polar(8.5, a).split(',');
+      return '<circle class="cd__bolita" cx="' + p[0] + '" cy="' + p[1] + '" r="1.7"/>';
+    }).join('');
+
     var iconos = [
       // anterior |◀◀   play/pausa ▶‖   stop ■   siguiente ▶▶|
-      'M-5,-5 L-5,5 M5,-5 L-2,0 L5,5 Z',
-      'M-6,-5 L-6,5 L1,0 Z M4,-5 L4,5 M7,-5 L7,5',
-      'M-4.5,-4.5 L4.5,-4.5 L4.5,4.5 L-4.5,4.5 Z',
-      'M5,-5 L5,5 M-5,-5 L2,0 L-5,5 Z'
+      'M-7,-4.5V4.5M-.5,-4.5L-6,0L-.5,4.5ZM6,-4.5L.5,0L6,4.5Z',
+      'M-6.5,-5V5L1,0ZM3.8,-4.5V4.5M7,-4.5V4.5',
+      'M-4.2,-4.2H4.2V4.2H-4.2Z',
+      'M7,-4.5V4.5M.5,-4.5L6,0L.5,4.5ZM-6,-4.5L-.5,0L-6,4.5Z'
     ];
-    var botones = BOTONES_X.map(function (x, i) {
-      return '<g class="cd__boton" id="cd-b' + i + '" transform="translate(' + x + ',' + BOTONES_Y + ')">' +
-        '<path class="cd__tecla" d="' + forma(0, 0, 16, 9, 4, 12, 0.5) + '"/>' +
-        '<path class="cd__icono" d="' + iconos[i] + '"/></g>';
+    var botones = BOTONES.map(function (b, i) {
+      return '<g transform="translate(' + b.x + ',' + b.y + ')">' +
+        '<path class="cd__hueco" d="' + pastilla(0, 2.5, 37, 23, 10) + '"/>' +
+        '<g class="cd__boton" id="cd-b' + i + '">' +
+        '<path class="cd__tecla" d="' + pastilla(0, 0, 37, 23, 10) + '"/>' +
+        '<path class="cd__icono" d="' + iconos[i] + '"/></g></g>';
     }).join('');
 
     cd.innerHTML =
-      '<svg class="cd__dibujo" viewBox="0 0 340 300" aria-hidden="true" focusable="false">' +
-        '<defs><clipPath id="cd-ventana"><circle cx="' + CX + '" cy="' + CY + '" r="' + (R_VENTANA - 2) + '"/></clipPath>' +
-        '<clipPath id="cd-recorte"><circle cx="' + CX + '" cy="' + CY + '" r="72"/></clipPath></defs>' +
-        // Cable de los cascos, enrollado
-        '<path class="cd__linea" d="M298,196 C316,198 328,214 320,228 C312,242 292,238 296,224 C300,210 324,214 328,232 C332,250 312,262 304,250 C296,238 318,232 328,250 C336,264 334,282 330,298"/>' +
-        // Cuerpo y bisagra
-        '<path class="cd__cuerpo" d="' + forma(160, 148, 148, 132, 2.6, 28, 0.8) + '"/>' +
-        '<path class="cd__linea" d="' + forma(160, 16, 38, 7, 4, 12, 0.4) + '"/>' +
-        '<path class="cd__linea" d="' + linea(132, 16, 188, 16, 0.6) + '"/>' +
-        // Borde delantero
-        '<path class="cd__linea" d="' + linea(28, 226, 292, 226, 3) + '"/>' +
-        // Ventana con el disco dentro
+      '<svg class="cd__dibujo" viewBox="0 0 ' + ANCHO + ' ' + ALTO + '" aria-hidden="true" focusable="false">' +
+        '<defs><clipPath id="cd-ventana"><circle cx="' + CX + '" cy="' + CY + '" r="' + (R_VENTANA - 1) + '"/></clipPath>' +
+        '<clipPath id="cd-recorte"><circle cx="' + CX + '" cy="' + CY + '" r="' + (R_DISCO - 3) + '"/></clipPath>' +
+        '<path id="cd-arco-arriba" d="' + arco(110.5, 200, 340) + '"/>' +
+        '<path id="cd-arco-abajo" d="' + arco(117.5, 160, 20) + '"/></defs>' +
+        // Auriculares: el cable sale de la clavija, pasa por delante y se divide
+        '<path class="cd__cable" d="M331,214 C352,214 352,240 347,268 C341,304 352,330 338,352 C322,378 276,366 238,368 C214,369 200,376 186,384"/>' +
+        '<path class="cd__cable" d="M186,384 C168,394 152,372 128,376 M186,384 C166,404 140,404 112,397"/>' +
+        '<path class="cd__casco" d="M128,372.5 l-9,-1.5 v10 l9,-1.5z"/><circle class="cd__casco" cx="112" cy="376" r="8.5"/><circle class="cd__punto" cx="112" cy="376" r="3.2"/>' +
+        '<path class="cd__casco" d="M112,393.5 l-9,-1.5 v10 l9,-1.5z"/><circle class="cd__casco" cx="96" cy="397" r="8.5"/><circle class="cd__punto" cx="96" cy="397" r="3.2"/>' +
+        '<path class="cd__casco" d="' + pastilla(324, 214, 15, 10, 3) + '"/>' +
+        // Bisagra (asoma por detrás), canto y cuerpo
+        '<path class="cd__canto" d="' + pastilla(CX - 34, 13, 34, 16, 5) + '"/>' +
+        '<path class="cd__canto" d="' + pastilla(CX + 34, 13, 34, 16, 5) + '"/>' +
+        '<path class="cd__canto" d="' + cuerpo(8) + '"/>' +
+        '<path class="cd__cuerpo" d="' + cuerpo(0) + '"/>' +
+        // Tapa
+        '<path class="cd__tapa" d="' + circulo(CX, CY, R_TAPA, 0.35) + '"/>' +
+        '<path class="cd__fina" d="' + estrias + '"/>' +
+        // Hueco del disco y disco
+        '<path class="cd__fondo" d="' + circulo(CX, CY, R_VENTANA, 0.3) + '"/>' +
         '<g clip-path="url(#cd-ventana)"><g class="cd__mov" id="cd-mov"><g class="cd__giro" id="cd-giro">' +
-          '<path class="cd__disco" d="' + circulo(CX, CY, 76, 0.4) + '"/>' +
-          '<image class="cd__portada" id="cd-portada" x="' + (CX - 72) + '" y="' + (CY - 72) + '" width="144" height="144" ' +
+          '<path class="cd__disco" d="' + circulo(CX, CY, R_DISCO, 0.25) + '"/>' +
+          // Sin canción: un disco grabado en casa, rotulado a mano
+          '<text class="cd__rotulador" x="' + CX + '" y="' + (CY - 41) + '" text-anchor="middle">Boda</text>' +
+          '<text class="cd__rotulador cd__rotulador--fecha" x="' + CX + '" y="' + (CY + 60) + '" text-anchor="middle">22-05-27</text>' +
+          '<image class="cd__portada" id="cd-portada" x="' + (CX - R_DISCO) + '" y="' + (CY - R_DISCO) + '" width="' + (R_DISCO * 2) + '" height="' + (R_DISCO * 2) + '" ' +
             'clip-path="url(#cd-recorte)" filter="url(#dj-duotono)" preserveAspectRatio="xMidYMid slice"/>' +
           surcos +
-          '<path class="cd__brillo" d="M' + (CX - 52) + ',' + (CY - 30) + ' Q' + (CX - 40) + ',' + (CY - 52) + ' ' + (CX - 18) + ',' + (CY - 60) + '"/>' +
-          '<path class="cd__agujero" d="' + circulo(CX, CY, 13, 0.3) + '"/>' +
-        '</g></g></g>' +
-        '<path class="cd__linea" d="' + circulo(CX, CY, R_VENTANA, 0.6) + '"/>' +
-        '<path class="cd__eje" d="' + circulo(CX, CY, 5, 0.2) + '"/>' +
-        // Rótulos de la tapa (sin marcas reales)
-        '<text class="cd__rotulo" x="' + CX + '" y="216" text-anchor="middle">BIMBO SOUND</text>' +
-        '<text class="cd__rotulo cd__rotulo--peque" x="58" y="198" text-anchor="middle">ANTI-SKIP</text>' +
-        // Pantalla LCD
-        '<path class="cd__linea" d="' + forma(170, 241, 40, 10, 5, 14, 0.4) + '"/>' +
-        '<text class="cd__lcd" id="cd-lcd" x="170" y="245" text-anchor="middle">--:--</text>' +
+          '<path class="cd__agujero" d="' + circulo(CX, CY, 21, 0.2) + '"/>' +
+          '<path class="cd__fina" d="' + circulo(CX, CY, 17, 0.2) + '"/>' +
+          '<path class="cd__eje" d="' + circulo(CX, CY, 12.5, 0.15) + '"/>' + bolitas +
+        '</g></g>' +
+        // Reflejos del cristal: quietos, aunque el disco gire
+        '<path class="cd__reflejo" d="M' + polar(R_VENTANA, 207) + ' A100,100 0 0 1 ' + polar(R_VENTANA, 236) + ' L' + polar(30, 236) + ' A30,30 0 0 0 ' + polar(30, 207) + 'Z"/>' +
+        '<path class="cd__reflejo" d="M' + polar(R_VENTANA, 242) + ' A100,100 0 0 1 ' + polar(R_VENTANA, 248) + ' L' + polar(30, 248) + ' A30,30 0 0 0 ' + polar(30, 242) + 'Z"/>' +
+        '</g>' +
+        '<path class="cd__linea" d="' + circulo(CX, CY, R_VENTANA, 0.3) + '"/>' +
+        // Rótulos siguiendo la curva de la tapa (sin marcas reales)
+        '<text class="cd__rotulo"><textPath href="#cd-arco-arriba" startOffset="50%" text-anchor="middle">BIMBO SOUND</textPath></text>' +
+        '<text class="cd__rotulo cd__rotulo--peque"><textPath href="#cd-arco-abajo" startOffset="50%" text-anchor="middle">ANTI-SKIP</textPath></text>' +
+        // Pantalla
+        '<path class="cd__pantalla" d="' + pastilla(LCD.x, LCD.y, LCD.an, LCD.al, 6) + '"/>' +
+        '<path class="cd__cristal" d="' + pastilla(LCD.x, LCD.y, LCD.an - 7, LCD.al - 7, 3) + '"/>' +
+        '<path class="cd__sonando" d="M' + (LCD.x - 35) + ',' + (LCD.y - 3.5) + 'v7l5.5,-3.5z"/>' +
+        '<path class="cd__lcd" id="cd-lcd"/>' +
         botones +
       '</svg>';
 
@@ -156,18 +212,42 @@
       ['dj.anterior', 'Canción anterior'], ['dj.play', 'Reproducir o pausar'],
       ['dj.stop', 'Parar'], ['dj.siguiente', 'Canción siguiente']
     ];
-    BOTONES_X.forEach(function (x, i) {
+    BOTONES.forEach(function (p, i) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'cd__tocar';
-      b.style.left = (x / 340 * 100) + '%';
-      b.style.top = (BOTONES_Y / 300 * 100) + '%';
+      b.style.left = (p.x / ANCHO * 100) + '%';
+      b.style.top = (p.y / ALTO * 100) + '%';
       b.setAttribute('aria-label', T(nombres[i][0], nombres[i][1]));
       b.dataset.boton = i;
       cd.appendChild(b);
     });
   }
   dibujarReproductor();
+
+  // Números de la pantalla, de siete segmentos como los de entonces
+  //   a arriba · b, c derecha · d abajo · e, f izquierda · g centro
+  var SEGMENTOS = {
+    a: 'M1.2,0H5.8', b: 'M7,1.2V5.3', c: 'M7,7.7V11.8', d: 'M1.2,13H5.8',
+    e: 'M0,7.7V11.8', f: 'M0,1.2V5.3', g: 'M1.2,6.5H5.8'
+  };
+  var CIFRAS = {
+    0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc',
+    8: 'abcdefg', 9: 'abcdfg', '-': 'g', F: 'aefg', I: 'bc', N: 'abcef'
+  };
+  function trazarLcd(texto) {
+    var x = 0, d = '';
+    function mover(s, dx) { return s.replace(/M([\d.]+),([\d.]+)/, function (_, a, b) { return 'M' + r1(+a + dx) + ',' + b; }).replace(/H([\d.]+)/, function (_, a) { return 'H' + r1(+a + dx); }); }
+    texto.split('').forEach(function (c) {
+      if (c === ' ') { x += 4; return; }
+      if (c === ':') { d += 'M' + r1(x + 0.5) + ',4v.4M' + r1(x + 0.5) + ',9v.4'; x += 4.5; return; }
+      (CIFRAS[c] || '').split('').forEach(function (s) { d += mover(SEGMENTOS[s], x); });
+      x += 11;
+    });
+    lcd.setAttribute('d', d);
+    // centrado en el hueco que deja el triángulo de "sonando"
+    lcd.setAttribute('transform', 'translate(' + r1(LCD.x + 5 - (x - 4) * 0.45) + ',' + r1(LCD.y - 5.85) + ') scale(0.9)');
+  }
 
   var lcd = $('cd-lcd');
   var giro = $('cd-giro');
@@ -214,9 +294,9 @@
   function dosCifras(n) { return n < 10 ? '0' + n : '' + n; }
   function tiempo(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + dosCifras(s % 60); }
   function pintarLcd(texto) {
-    if (texto != null) { lcd.textContent = texto; return; }
-    lcd.textContent = actual ? dosCifras(indice + 1) + '  ' + tiempo(audio.currentTime) : '--:--';
+    trazarLcd(texto != null ? texto : actual ? dosCifras(indice + 1) + ' ' + tiempo(audio.currentTime) : '--:--');
   }
+  pintarLcd();
   audio.addEventListener('timeupdate', function () { pintarLcd(); });
 
   // El disco gira con la Web Animations API; arranca y para despacio
@@ -244,10 +324,11 @@
     var promesa = audio.play();
     if (promesa && promesa.catch) promesa.catch(function () {});
   }
-  audio.addEventListener('play', function () { velocidad(1); });
-  audio.addEventListener('pause', function () { velocidad(0); });
+  audio.addEventListener('play', function () { cd.classList.add('cd--sonando'); velocidad(1); });
+  audio.addEventListener('pause', function () { cd.classList.remove('cd--sonando'); velocidad(0); });
   audio.addEventListener('ended', function () {
     if (audio.src === SILENCIO) return;
+    cd.classList.remove('cd--sonando');
     velocidad(0); pintarLcd('FIN');
   });
 
@@ -397,22 +478,6 @@
 
   function esActual(n) { return n === busquedaActual; }
 
-  // Modo diagnóstico: ?debug=dj muestra cada intento bajo el buscador
-  var depurar = /(^|[?&])debug=dj(&|$)/.test(window.location.search);
-  var cajaDebug = null;
-  if (depurar) {
-    cajaDebug = document.createElement('ol');
-    cajaDebug.className = 'dj__debug';
-    $('dj-buscador').appendChild(cajaDebug);
-  }
-  function anotar(texto) {
-    if (!cajaDebug) return;
-    var li = document.createElement('li');
-    li.textContent = texto;
-    cajaDebug.insertBefore(li, cajaDebug.firstChild);
-    while (cajaDebug.children.length > 15) cajaDebug.removeChild(cajaDebug.lastChild);
-  }
-
   var cancelarIntento = null;   // corta el intento en marcha (JSONP o fetch)
   var numeroJsonp = 0;
 
@@ -480,23 +545,18 @@
   // ni se avisa.
   function pedirDeezer(texto, n) {
     var url = 'https://api.deezer.com/search?q=' + encodeURIComponent(texto) + '&limit=8&output=jsonp';
-    var intentos = ['deezer', 'deezer (reintento)'];
     var parada = new Promise(function () {});
     function probar(k) {
       if (!esActual(n)) return parada;
-      var t0 = Date.now();
       return pedirJsonp(url).then(function (datos) {
         if (datos && datos.error) throw errorDeezer(datos);
         var lista = datos && datos.data;
         if (!Array.isArray(lista)) { var e = new Error('respuesta sin data'); e.name = 'FormatoError'; throw e; }
-        anotar('«' + texto + '» ' + intentos[k] + ': bien, ' + lista.length + ' resultados · ' + (Date.now() - t0) + ' ms');
         return esActual(n) ? lista : parada;
       }).catch(function (err) {
         if (err === parada) return parada;
-        anotar('«' + texto + '» ' + intentos[k] + ': ' + (err && err.name) + ': ' + (err && err.message) +
-          ' · ' + (Date.now() - t0) + ' ms');
         if (!esActual(n)) return parada;
-        if (k + 1 < intentos.length) return probar(k + 1);
+        if (k < 1) return probar(k + 1);
         throw err;
       });
     }
@@ -507,7 +567,6 @@
   // una canción de la lista, se pide su fragmento nuevo
   function renovarFragmento(c) {
     var id = String(c.trackId).replace(/^dz/, '');
-    var t0 = Date.now();
     return pedirJsonp('https://api.deezer.com/track/' + encodeURIComponent(id) + '?output=jsonp', false)
       .then(function (t) {
         if (!t || t.error) throw t && t.error ? errorDeezer(t) : new Error('sin datos');
@@ -516,12 +575,7 @@
         var nueva = desdeDeezer(t);
         if (nueva.portada) { c.portada = nueva.portada; c.artworkUrl100 = nueva.artworkUrl100; }
         c.renovada = Date.now();
-        anotar('fragmento ' + c.trackId + ': bien · ' + (Date.now() - t0) + ' ms');
         return c;
-      }, function (err) {
-        anotar('fragmento ' + c.trackId + ': ' + (err && err.name) + ': ' + (err && err.message) +
-          ' · ' + (Date.now() - t0) + ' ms');
-        throw err;
       });
   }
 

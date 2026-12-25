@@ -1303,7 +1303,8 @@ html.sin-sobre .sobre {
 /* El reproductor */
 .cd {
   position: relative;
-  width: min(78vw, 20rem);
+  width: min(82vw, 21rem);
+  max-width: 100%;
   margin: 2.25rem auto 0;
 }
 
@@ -1314,15 +1315,8 @@ html.sin-sobre .sobre {
   overflow: visible;
 }
 
-.cd__linea,
-.cd__surco,
-.cd__brillo,
-.cd__tecla,
-.cd__icono,
-.cd__cuerpo,
-.cd__disco,
-.cd__agujero,
-.cd__eje {
+.cd__dibujo path,
+.cd__dibujo circle {
   fill: none;
   stroke: var(--tinta);
   stroke-width: 1.8;
@@ -1330,55 +1324,72 @@ html.sin-sobre .sobre {
   stroke-linejoin: round;
 }
 
-.cd__cuerpo { fill: #EFE3CF; }                 /* crema algo más cálido */
-.cd__disco  { fill: var(--papel); stroke-width: 1.4; }
-.cd__surco  { stroke-width: 0.7; opacity: 0.35; }
-.cd__brillo { stroke-width: 1.2; opacity: 0.4; }
-.cd__agujero { fill: #EFE3CF; stroke-width: 1.4; }
-.cd__eje    { fill: var(--tinta); stroke-width: 1; }
-.cd__tecla  { stroke-width: 1.4; }
-.cd__icono  { fill: var(--tinta); stroke-width: 1.3; }
+/* Cremas algo más cálidos que el papel: canto, cuerpo y tapa */
+.cd__dibujo .cd__canto    { fill: #DCC9AC; }
+.cd__dibujo .cd__cuerpo   { fill: #EFE3CF; stroke-width: 2.2; }
+.cd__dibujo .cd__tapa     { fill: #F3EADA; stroke-width: 1.6; }
+.cd__dibujo .cd__fondo    { fill: #DCC9AC; stroke: none; }
+.cd__dibujo .cd__fina     { stroke-width: 1; opacity: 0.7; }
 
-.cd__giro {
-  transform-box: view-box;
-  transform-origin: 160px 124px;     /* el eje del disco */
-}
+.cd__dibujo .cd__disco    { fill: var(--papel); stroke-width: 1.2; }
+.cd__dibujo .cd__surco    { stroke-width: 0.6; opacity: 0.28; }
+.cd__dibujo .cd__agujero  { fill: #F3EADA; stroke-width: 1.2; }
+.cd__dibujo .cd__eje      { fill: var(--tinta); stroke-width: 1; }
+.cd__dibujo .cd__bolita   { fill: #F3EADA; stroke: none; }
+.cd__dibujo .cd__reflejo  { fill: #FFFFFF; stroke: none; opacity: 0.3; }
 
+.cd__dibujo .cd__hueco    { fill: #DCC9AC; stroke-width: 1.4; }
+.cd__dibujo .cd__tecla    { fill: #F3EADA; stroke-width: 1.4; }
+.cd__dibujo .cd__icono    { fill: var(--tinta); stroke-width: 1.2; }
+
+.cd__dibujo .cd__cable    { stroke-width: 1.8; }
+.cd__dibujo .cd__casco    { fill: #EFE3CF; stroke-width: 1.6; }
+.cd__dibujo .cd__punto    { fill: var(--tinta); stroke: none; }
+
+/* La pantalla: marco de tinta y cristal claro */
+.cd__dibujo .cd__pantalla { fill: var(--tinta); stroke-width: 1; }
+.cd__dibujo .cd__cristal  { fill: #E9DCC3; stroke: none; }
+.cd__dibujo .cd__lcd      { stroke-width: 1.9; }
+.cd__dibujo .cd__sonando  { fill: var(--tinta); stroke-width: 0.8; opacity: 0.18; }
+.cd--sonando .cd__dibujo .cd__sonando { opacity: 1; }
+
+/* El eje del disco (igual que CX y CY en js/dj.js) */
+.cd__giro,
 .cd__mov {
   transform-box: view-box;
-  transform-origin: 160px 124px;
+  transform-origin: 172px 156px;
 }
 
+/* El botón se hunde al pulsarlo */
 .cd__boton {
   transition: transform 0.06s;
 }
 
-/* El botón "se hunde" 1 px al pulsarlo */
-.cd__boton--abajo .cd__tecla,
-.cd__boton--abajo .cd__icono {
-  transform: translateY(1px);
+.cd__boton--abajo {
+  transform: translateY(2px);
 }
 
 .cd__rotulo {
   fill: var(--tinta);
   font-family: var(--f-caps);
-  font-weight: 500;
-  font-size: 9px;
-  letter-spacing: 0.22em;
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
 }
 
 .cd__rotulo--peque {
-  font-size: 6.5px;
+  font-weight: 600;
+  font-size: 7.5px;
 }
 
-.cd__lcd {
+.cd__rotulador {
   fill: var(--tinta);
-  font-family: var(--f-caps);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-  white-space: pre;
+  font-family: var(--f-mano);
+  font-size: 21px;
+}
+
+.cd__rotulador--fecha {
+  font-size: 15px;
 }
 
 /* Zonas táctiles de 44 × 44 px encima de los botones dibujados */
@@ -1599,19 +1610,6 @@ html.sin-sobre .sobre {
 
 @media (prefers-reduced-motion: reduce) {
   .dj__flecha { transition: none; }
-}
-
-/* Modo diagnóstico del buscador (?debug=dj) */
-.dj__debug {
-  margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
-  text-align: left;
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 0.7rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  opacity: 0.8;
 }
 
 /* -----------------------------------------------------------------
