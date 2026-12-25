@@ -51,6 +51,16 @@
   font-display: swap;
 }
 
+/* Cormorant Garamond Light (licencia OFL): solo los nombres de la
+   portada. El archivo lleva únicamente las mayúsculas. */
+@font-face {
+  font-family: 'Cormorant Nombres';
+  src: url("../fonts/cormorant-light.woff") format("woff");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* -----------------------------------------------------------------
    1. VARIABLES
    ----------------------------------------------------------------- */
@@ -320,19 +330,27 @@ main {
 
 /* Portada: nombres casi a todo el ancho del móvil */
 .titulo--portada {
-  font-size: min(13.4vw, 6rem);
+  font-size: min(13.4vw, 5rem);
   margin-bottom: 0;
 }
 
 .titulo--portada .caps {
   display: block;
+  margin-top: 0.12em;
+  margin-right: -0.05em;    /* compensa el espacio tras la última letra */
+  font-family: 'Cormorant Nombres', 'EB Garamond', Georgia, serif;
+  font-weight: 300;
+  font-size: 1.08em;
+  line-height: 0.95;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 .titulo--portada .caps + .mano--amp,
 .titulo--portada .mano--amp {
   display: block;
   width: auto;
-  margin: 0.04em 0 0.2em;
+  margin: 0 0 0.34em;
   margin-left: 0;
   font-size: 0.85em;
   transform: rotate(-6deg);

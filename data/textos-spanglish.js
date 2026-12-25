@@ -4,80 +4,67 @@
    Cada clave corresponde a un data-t="clave" del HTML. El texto
    sustituye al español; se puede usar HTML sencillo (<strong>...).
    Lo que no aparece aquí se queda igual que en español.
+
+   CÓMO ESTÁ ESCRITA: es la misma invitación que la de los amigos (sin
+   subtítulos ni textos de más), con unas frases en inglés y otras en
+   español. Cada frase va ENTERA en un idioma, nunca mezclada. Los
+   títulos se quedan en español y lo práctico va en inglés, porque Ade
+   habla poco español. Hay guiños a Luis, a Ade y a Catalina.
    Recuerda: lo que dice Bimbo ya está dentro de elementos .bimbo,
    así que basta con cambiar el texto.
    ================================================================= */
 
 window.TEXTOS_SPANGLISH = {
   // PORTADA
-  'portada.sub': "(they're getting married!)",
-  'portada.bimbo': "Hi, soy Bimbo. My humans se casan and they put me in charge of explaining everything. Scroll down, que te lo enseño todo… in Spanglish, porque I'm an international dog.",
+  'portada.bimbo': 'Hola, soy Bimbo. My humans are getting married and I got stuck with telling you all about it. Ade, the important bits are in English. Luis, el resto lo traduces tú.',
 
   // HISTORIA
-  'historia.sub': '(a kiss for three)',
-  'historia.bimbo1': 'Natalia is mi humana. Eustaquio llegó después… and he stayed.',
-  'historia.bimbo2': 'Every time they try to kiss, yo me meto en medio. At home they call it <strong>«beso de tres»</strong>. I call it «doing my job».',
-  'historia.bimbo3': "Now they're getting married. Pues nada… I guess I'll go.",
+  'historia.bimbo1': 'Natalia es mi humana. Eustaquio is the one who came later and stayed.',
+  'historia.bimbo2': 'Every time they try to kiss, I get in the middle. En casa lo llaman <strong>«beso de tres»</strong>. I call it «doing my job».',
+  'historia.bimbo3': 'Ahora resulta que se casan. Oh well… I guess I’ll have to go.',
 
   // CUENTA ATRÁS
-  'cuenta.sub': '(time left)',
-  'cuenta.dias': 'days',
-  'cuenta.horas': 'hours',
-  'cuenta.minutos': 'minutes',
-  'cuenta.segundos': 'seconds',
-  'cuenta.bimbo': 'Meanwhile, yo me echo al sol.',
-  'cuenta.fin': "Done. They got married. And I didn't get in.",
+  'cuenta.fin': 'Ya está. They got married. Y yo sin entrar.',
 
   // PREBODA
-  'preboda.sub': '(the pre-wedding dinner)',
   'preboda.fecha': 'Friday 21 May',
-  'preboda.texto': 'Many of you arrive on Friday, y ya sabemos cómo acaba eso: everybody together somewhere. So we organized it ourselves: una cena tranquila to warm up.',
-  'preboda.bimbo': 'Tranquila… «a su manera». Save some energy for Saturday.',
+  'preboda.texto': 'Como muchos llegáis el viernes y ya sabemos cómo acaba eso (todos juntos en algún sitio), mejor lo organizamos nosotros. A quiet dinner to warm up for the big day.',
+  'preboda.bimbo': 'Quiet «in our own way». Luis ya sabe de qué hablo. Ade, save some energy for Saturday.',
 
   // CEREMONIA
-  'ceremonia.sub': '(the «I do»)',
   'ceremonia.fecha': 'Saturday 22 May',
-  'ceremonia.dir': '(Town Hall) · Plaza de España, 1',
-  'ceremonia.bimbo1': "Here they say «sí, quiero». They don't let me in… yet. Estoy negociando.",
-  'ceremonia.bimbo2': "Please arrive a few minutes early. The bride and groom can be late; you can't.",
+  'ceremonia.bimbo1': 'This is where they say «sí, quiero». That’s «I do», Ade. A mí no me dejan entrar… de momento. I’m negotiating.',
+  'ceremonia.bimbo2': 'Please arrive a few minutes early. Los novios pueden llegar tarde; vosotros no.',
 
   // TRASLADO
-  'traslado.sub': '(time to eat!)',
-  'traslado.texto': 'From the Town Hall to El Sigar, by car or taxi.',
-  'traslado.bimbo': "I'd go with my head out the window, pero allá vosotros.",
+  'traslado.texto': 'From the Town Hall to El Sigar, by car or taxi, whatever suits you best.',
 
   // CELEBRACIÓN
   'celebracion.desde': 'From',
-  'celebracion.texto': 'They gave us the rooftop terrace just for us. First, picoteo (snacks standing up; there are chairs if your feet get tired), then lunch sitting down and, when nobody can eat any more… <strong>recena</strong>: a second dinner. Yes, Ade, we eat dinner twice. Welcome to Spain.',
-  'celebracion.bimbo': "End time: nobody knows. I'm in no hurry.",
+  'celebracion.texto': 'We have the upstairs terrace all to ourselves. First, snacks standing up. Hay sillas para los que se cansen, no os hagáis los fuertes. Then a sit-down lunch and, when nobody can eat any more… <strong>recena</strong>. Yes, Ade, that’s a second dinner. Welcome to Spain.',
+  'celebracion.bimbo': 'What time does it end? Nobody knows. Yo no tengo prisa.',
 
   // VESTIMENTA
-  'vestimenta.sub': '(what do I wear?)',
-  'vestimenta.bimbo': 'No dress code. I go naked and nobody complains.',
-  'vestimenta.texto': "Pero ojo: it's May in Badajoz and the terrace is outdoors. There will be parasols, but <strong>wear something fresquito</strong>. Sunglasses, sí o sí.",
+  'vestimenta.bimbo': 'There’s no dress code. Yo voy en pelotas y nadie se queja.',
+  'vestimenta.texto': 'Eso sí: es mayo en Badajoz y la terraza es al aire libre. There will be parasols, but <strong>wear something light</strong>. Las gafas de sol no están de más.',
 
   // ALOJAMIENTO
-  'alojamiento.sub': '(where to stay)',
   'alojamiento.texto': 'We recommend the <strong>Sercotel Gran Hotel Zurbarán</strong>, in the city centre, next to Parque de Castelar and a short walk from the Town Hall.',
   'codigo.etiqueta': 'Discount code',
   'codigo.ayuda': 'tap to copy',
   'codigo.copiado': 'copied!',
   'codigo.manten': 'press and hold to copy',
-  'alojamiento.bimbo': "By the way: this hotel accepts dogs. So I'll pick a room to sneak into… dejad la puerta entreabierta.",
-  'alojamiento.bimbo2': 'Ah, and Catalina: if I end up in your room, babysitting is on me. Tarifa: una pelota de tenis.',
+  'alojamiento.bimbo': 'Por cierto: en este hotel admiten perros. Luis, Ade, leave your door ajar: I’m sneaking into your room. Yo cuido de Catalina. My rate is one tennis ball.',
 
   // FOTOS
-  'fotos.sub': '(photos here)',
-  'fotos.texto': "Take all the photos and videos you want and upload them here. They arrive in original quality to the bride and groom's folder.",
-  'fotos.bimbo': "On WhatsApp they look fatal, and I'm guapísimo. Don't do that to me.",
+  'fotos.texto': 'Take all the photos and videos you want and upload them here. Llegan en calidad original a una carpeta de los novios.',
+  'fotos.bimbo': 'They look terrible on WhatsApp, and I’m far too handsome for that. No me hagáis eso.',
   'fotos.nota': 'There will also be a QR code on the tables.',
 
   // CIERRE
-  'cierre.sub': '(see you on the 22nd!)',
-  'cierre.texto': 'Bring hambre and ganas de fiesta.',
-  'cierre.bimbo': 'And, if you can, bring me a pelotita (only tennis balls, the others me las',
-  'cierre.bimbo-final': 'cargo)',
-  'cierre.firma': 'Bimbo (and Natalia y Eustaquio, who are also coming)',
+  'cierre.texto': 'Luis, Ade, Catalina: bring your appetite and get ready to party.',
+  'cierre.bimbo': 'Y, si podéis, traeros una pelotita para mí. Tennis balls only, please (I destroy all the',
+  'cierre.bimbo-final': 'others)',
 
   // BOTONES Y AVISOS
   'boton.llegar': 'Directions',
@@ -92,15 +79,9 @@ window.TEXTOS_SPANGLISH = {
   'sobre.ayuda': 'Tap the seal to open',
 
   // MODO «HOY ES EL DÍA»
-  'portada.casados': 'se han casado',
-  'portada.sub.casados': '(they got married!)',
-  'hoy.titulo': 'Today',
   'hoy.viernes.cuando': 'Tonight, 21:00',
   'hoy.viernes.que': 'Pre-wedding dinner at El Picón',
-  'hoy.viernes.bimbo': 'Today toca calentar motores. Warm-up night!',
-  'hoy.sabado.mano': 'Today is',
-  'hoy.sabado.caps': 'the day',
-  'hoy.sabado.bimbo': "Today is the day. I'm staying home, pero contádmelo todo.",
+  'hoy.sabado.bimbo': 'Today is the day. Yo me quedo en casa, pero contádmelo todo.',
   'hoy.ahora': 'Now',
   'hoy.siguiente': 'Next',
   'hoy.s1.ahora': 'Getting ready',
@@ -110,14 +91,12 @@ window.TEXTOS_SPANGLISH = {
   'hoy.s3.ahora': 'Party on the terrace at El Sigar',
   'hoy.s3.siguiente': '20:30 · Recena',
   'hoy.s4.ahora': 'Recena… and whatever happens',
-  'gracias.titulo': 'Thank you!',
   'gracias.texto': 'Thank you for coming, for dancing and for staying until the end.',
-  'gracias.bimbo': "Done. They got married. And I didn't get in. At least upload the photos, que quiero verlas.",
+  'gracias.bimbo': 'Ya está. They got married. Y yo sin entrar. At least upload the photos, I want to see them.',
 
   // PÍDELE AL DJ
-  'dj.sub': '(ask the DJ)',
-  'dj.bimbo1': "I'm the DJ. Bueno, not really, but I take the requests. Search your song, listen y pídemela.",
-  'dj.bimbo2': 'Nobody knows who asks for what. So the reggaeton at 3 a.m. no tendrá culpable.',
+  'dj.bimbo1': 'El DJ soy yo. Bueno, el DJ es otro, pero las peticiones me las pasáis a mí. Find your song, listen to it and send it to me so I can add it to the playlist.',
+  'dj.bimbo2': 'Nobody knows who asks for what. Así que no tengáis vergüenza en pedir.',
   'dj.despues': 'This is what played. Or what should have.',
   'dj.placeholder': 'Search a song or an artist',
   'dj.buscando': 'Searching…',

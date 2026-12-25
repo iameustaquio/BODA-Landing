@@ -38,20 +38,21 @@
   <!-- Precarga de lo que se ve nada más abrir: las letras de la portada
        y la textura del papel -->
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cormorant-light.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="fonts/homemade-apple.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/nothing-you-could-do.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/deco/papel.webp" as="image" type="image/webp">
 
-  <!-- ?v=31: número de versión. Súbelo cada vez que cambies el CSS o el JS
+  <!-- ?v=32: número de versión. Súbelo cada vez que cambies el CSS o el JS
        para que los móviles no usen la copia vieja guardada en caché -->
-  <link rel="stylesheet" href="css/estilos.css?v=31">
+  <link rel="stylesheet" href="css/estilos.css?v=32">
 
   <!-- Versión del invitado (?i=CODIGO) e idioma: se decide aquí, antes de
        pintar nada, para que la versión spanglish no parpadee en español -->
-  <script src="data/invitados.js?v=31"></script>
+  <script src="data/invitados.js?v=32"></script>
   <!-- Ajustes (p. ej. la dirección del Apps Script del DJ) -->
-  <script src="data/config.js?v=31"></script>
-  <script src="js/idioma.js?v=31"></script>
+  <script src="data/config.js?v=32"></script>
+  <script src="js/idioma.js?v=32"></script>
 </head>
 <body>
   <!-- ============================================================
@@ -81,7 +82,7 @@
     <p class="sobre__ayuda etiqueta" data-t="sobre.ayuda">Toca el lacre para abrir</p>
   </div>
   <noscript><style>#sobre { display: none; } html { overflow: auto !important; }</style></noscript>
-  <script src="js/sobre.js?v=31"></script>
+  <script src="js/sobre.js?v=32"></script>
 
 
   <main>
@@ -368,8 +369,8 @@
         <!-- Bimbo con cascos: oculto mientras no exista el archivo -->
         <figure class="ilustracion anima-ilustracion" data-archivo="img/bimbo/13-dj.png"></figure>
         <div class="bimbo anima" id="dj-intro">
-          <p data-t="dj.bimbo1">El DJ soy yo. Bueno, el DJ es otro, pero las peticiones me las paso yo. Busca tu canción, escúchala y pídemela.</p>
-          <p data-t="dj.bimbo2">Nadie sabe quién pide qué. Así que el reguetón de las 3 de la mañana no tendrá culpable.</p>
+          <p data-t="dj.bimbo1">El DJ soy yo. Bueno, el DJ es otro, pero las peticiones me las pasáis a mí. Busca tu canción, escúchala y pídemela para añadirla a la playlist.</p>
+          <p data-t="dj.bimbo2">Nadie sabe quién pide qué. Así que no tengáis vergüenza en pedir.</p>
         </div>
         <p class="bimbo anima" id="dj-despues" hidden><span data-t="dj.despues">Esto es lo que sonó. O lo que debió sonar.</span></p>
 
@@ -454,10 +455,10 @@
   </main>
 
   <!-- Textos de la versión spanglish (se carga antes que la lógica) -->
-  <script src="data/textos-spanglish.js?v=31"></script>
+  <script src="data/textos-spanglish.js?v=32"></script>
 
   <!-- Modo «hoy es el día» (según la fecha en España) -->
-  <script src="js/dia.js?v=31"></script>
+  <script src="js/dia.js?v=32"></script>
 
   <!-- GSAP 3.12.7 + ScrollTrigger para las animaciones de scroll
        (copiados en js/vendor para no depender de otra web al abrir) -->
@@ -465,18 +466,18 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
 
   <!-- Lógica de la página -->
-  <script src="js/main.js?v=31"></script>
+  <script src="js/main.js?v=32"></script>
 
   <!-- Detalles de Bimbo (algo escondido) -->
-  <script src="js/bimbo.js?v=31"></script>
+  <script src="js/bimbo.js?v=32"></script>
 
   <!-- Pídele al DJ (reproductor, buscador y peticiones) -->
-  <script src="js/dj.js?v=31"></script>
+  <script src="js/dj.js?v=32"></script>
 
   <!-- El borde rasgado de la preboda (antes que la correa, que lo usa) -->
-  <script src="js/papel.js?v=31"></script>
+  <script src="js/papel.js?v=32"></script>
 
   <!-- La correa de Bimbo (se dibuja con el scroll) -->
-  <script src="js/correa.js?v=31"></script>
+  <script src="js/correa.js?v=32"></script>
 </body>
 </html>

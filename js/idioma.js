@@ -30,7 +30,7 @@
     html.classList.add('letra-' + letra);
     var hoja = document.createElement('link');
     hoja.rel = 'stylesheet';
-    hoja.href = 'css/letras-prueba.css?v=31';
+    hoja.href = 'css/letras-prueba.css?v=32';
     document.head.appendChild(hoja);
   }
 
