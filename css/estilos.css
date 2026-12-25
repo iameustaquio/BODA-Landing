@@ -1382,16 +1382,6 @@ html.sin-sobre .sobre {
   font-size: 7.5px;
 }
 
-.cd__rotulador {
-  fill: var(--tinta);
-  font-family: var(--f-mano);
-  font-size: 21px;
-}
-
-.cd__rotulador--fecha {
-  font-size: 15px;
-}
-
 /* Zonas táctiles de 44 × 44 px encima de los botones dibujados */
 .cd__tocar {
   position: absolute;

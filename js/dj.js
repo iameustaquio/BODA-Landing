@@ -181,9 +181,6 @@
         '<path class="cd__fondo" d="' + circulo(CX, CY, R_VENTANA, 0.3) + '"/>' +
         '<g clip-path="url(#cd-ventana)"><g class="cd__mov" id="cd-mov"><g class="cd__giro" id="cd-giro">' +
           '<path class="cd__disco" d="' + circulo(CX, CY, R_DISCO, 0.25) + '"/>' +
-          // Sin canción: un disco grabado en casa, rotulado a mano
-          '<text class="cd__rotulador" x="' + CX + '" y="' + (CY - 41) + '" text-anchor="middle">Boda</text>' +
-          '<text class="cd__rotulador cd__rotulador--fecha" x="' + CX + '" y="' + (CY + 60) + '" text-anchor="middle">22-05-27</text>' +
           '<image class="cd__portada" id="cd-portada" x="' + (CX - R_DISCO) + '" y="' + (CY - R_DISCO) + '" width="' + (R_DISCO * 2) + '" height="' + (R_DISCO * 2) + '" ' +
             'clip-path="url(#cd-recorte)" filter="url(#dj-duotono)" preserveAspectRatio="xMidYMid slice"/>' +
           surcos +
