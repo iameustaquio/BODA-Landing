@@ -242,12 +242,18 @@
       var defs = document.createElementNS(NS, 'defs');
       var clip = document.createElementNS(NS, 'clipPath');
       clip.setAttribute('id', id);
-      var rect = document.createElementNS(NS, 'rect');
-      rect.setAttribute('x', 0);
-      rect.setAttribute('y', preboda.y);
-      rect.setAttribute('width', ancho);
-      rect.setAttribute('height', preboda.h);
-      clip.appendChild(rect);
+      var forma = document.createElementNS(NS, 'path');
+      var y2 = preboda.y + preboda.h;
+      var rasgado = preboda.rasgado;
+      if (rasgado) {
+        // el mismo borde rasgado que el papel vino (ver js/papel.js)
+        var orilla = rasgado.arriba.map(function (p) { return p[0] + ' ' + (preboda.y + p[1]); });
+        orilla = orilla.concat(rasgado.abajo.map(function (p) { return p[0] + ' ' + (y2 - p[1]); }).reverse());
+        forma.setAttribute('d', 'M' + orilla.join('L') + 'Z');
+      } else {
+        forma.setAttribute('d', 'M0 ' + preboda.y + 'H' + ancho + 'V' + y2 + 'H0Z');
+      }
+      clip.appendChild(forma);
       defs.appendChild(clip);
       svg.insertBefore(defs, svg.firstChild);
       var g = document.createElementNS(NS, 'g');
@@ -419,6 +425,7 @@
 
     var preboda = document.getElementById('preboda');
     var pp = preboda && !preboda.hidden ? posicion(preboda) : null;
+    if (pp && window.rasgarPapel) pp.rasgado = window.rasgarPapel(preboda, ancho);
 
     // Piezas, longitudes y tabla longitud → altura
     tablaL = [0]; tablaY = [puntos[0].y];

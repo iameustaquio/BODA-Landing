@@ -10,6 +10,7 @@ css/estilos.css     → colores, tipografías y diseño
 js/main.js          → saludo y preboda, ilustraciones, animaciones, calendario…
 js/idioma.js        → elige la versión (?i=CODIGO) y pone los textos en spanglish
 js/correa.js        → la correa de Bimbo que se dibuja con el scroll
+js/papel.js         → el borde de papel rasgado del bloque de la preboda
 data/invitados.js   → las 3 versiones (código, saludo, preboda, idioma)
 data/textos-spanglish.js → textos de la versión spanglish (clave → texto)
 js/vendor/          → GSAP + ScrollTrigger (animaciones), copiados aquí
