@@ -43,16 +43,16 @@
   <link rel="preload" href="fonts/nothing-you-could-do.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/deco/papel.webp" as="image" type="image/webp">
 
-  <!-- ?v=33: número de versión. Súbelo cada vez que cambies el CSS o el JS
+  <!-- ?v=34: número de versión. Súbelo cada vez que cambies el CSS o el JS
        para que los móviles no usen la copia vieja guardada en caché -->
-  <link rel="stylesheet" href="css/estilos.css?v=33">
+  <link rel="stylesheet" href="css/estilos.css?v=34">
 
   <!-- Versión del invitado (?i=CODIGO) e idioma: se decide aquí, antes de
        pintar nada, para que la versión spanglish no parpadee en español -->
-  <script src="data/invitados.js?v=33"></script>
+  <script src="data/invitados.js?v=34"></script>
   <!-- Ajustes (p. ej. la dirección del Apps Script del DJ) -->
-  <script src="data/config.js?v=33"></script>
-  <script src="js/idioma.js?v=33"></script>
+  <script src="data/config.js?v=34"></script>
+  <script src="js/idioma.js?v=34"></script>
 </head>
 <body>
   <!-- ============================================================
@@ -82,7 +82,7 @@
     <p class="sobre__ayuda etiqueta" data-t="sobre.ayuda">Toca el lacre para abrir</p>
   </div>
   <noscript><style>#sobre { display: none; } html { overflow: auto !important; }</style></noscript>
-  <script src="js/sobre.js?v=33"></script>
+  <script src="js/sobre.js?v=34"></script>
 
 
   <main>
@@ -314,6 +314,37 @@
         <p class="botones anima">
           <a href="https://www.google.com/maps/search/?api=1&amp;query=Restaurante+El+Sigar+Av.+Luis+Movilla+12+Badajoz" class="boton" target="_blank" rel="noopener" data-t="boton.llegar">Cómo llegar</a>
         </p>
+
+        <!-- ¿Carne o pescado? (js/menu.js). Para decir qué platos son, escribe
+             dentro de menu.carne.detalle y menu.pescado.detalle -->
+        <div class="menu anima" id="menu">
+          <h3 class="dj__etiqueta" data-t="menu.titulo">¿Carne o pescado?</h3>
+          <p class="bimbo" data-t="menu.bimbo">Yo pediría las dos cosas, pero a vosotros os toca elegir.</p>
+          <form id="menu-form" novalidate>
+            <div class="menu__platos" role="radiogroup" aria-label="¿Carne o pescado?">
+              <label class="plato">
+                <input type="radio" name="plato" value="Carne">
+                <svg viewBox="0 0 80 52" aria-hidden="true" focusable="false"><path d="M14 31C8 21 17 9 32 8c13-1 19 5 28 7 11 2 14 11 10 19-5 10-17 11-27 9-12-2-22 1-29-12z"/><path d="M20 29c-4-7 3-14 13-15 10 0 16 5 24 7 8 2 9 7 6 12-4 6-12 6-20 4-9-2-18 0-23-8z"/><path d="M29 22c3-2 7-1 8 2s-2 6-5 5-6-5-3-7zM45 25c3 1 6 1 9 3M42 31c4 1 8 2 12 1"/></svg>
+                <span class="plato__nombre" data-t="menu.carne">Carne</span>
+                <span class="plato__detalle" data-t="menu.carne.detalle"></span>
+              </label>
+              <label class="plato">
+                <input type="radio" name="plato" value="Pescado">
+                <svg viewBox="0 0 80 52" aria-hidden="true" focusable="false"><path d="M7 27c8-12 21-17 34-14 8 2 14 6 19 12 4-4 8-7 13-9-2 7-2 13 1 20-6-2-10-4-14-8-6 7-13 11-21 12-13 2-25-3-32-13z"/><path d="M24 15c4 7 4 16 0 23M35 12c3-4 8-6 13-6-1 3-1 6 0 9M36 40c2 3 5 5 9 5-1-2-1-4 0-6"/><path d="M33 22c2 1 2 4 0 6M41 20c2 2 2 5 0 7M41 30c2 1 2 3 0 5M49 23c2 2 2 5 0 7"/><circle cx="16" cy="24" r="1.6"/></svg>
+                <span class="plato__nombre" data-t="menu.pescado">Pescado</span>
+                <span class="plato__detalle" data-t="menu.pescado.detalle"></span>
+              </label>
+            </div>
+            <div class="dj__campo menu__campo">
+              <input type="text" id="menu-nombre" maxlength="60" placeholder="Nombre y apellido" aria-label="Nombre y apellido"
+                     autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+            </div>
+            <p class="menu__enviar"><button type="submit" class="boton boton--grande boton--macizo" id="menu-enviar">Apuntar mi plato</button></p>
+          </form>
+          <p class="bimbo menu__mensaje" id="menu-mensaje" aria-live="polite"></p>
+          <ul class="menu__lista" id="menu-lista" hidden></ul>
+          <p class="menu__varios" id="menu-varios" data-t="menu.varios" hidden>¿Venís más? Apunta también a los demás.</p>
+        </div>
       </div>
     </section>
 
@@ -460,10 +491,10 @@
   </main>
 
   <!-- Textos de la versión spanglish (se carga antes que la lógica) -->
-  <script src="data/textos-spanglish.js?v=33"></script>
+  <script src="data/textos-spanglish.js?v=34"></script>
 
   <!-- Modo «hoy es el día» (según la fecha en España) -->
-  <script src="js/dia.js?v=33"></script>
+  <script src="js/dia.js?v=34"></script>
 
   <!-- GSAP 3.12.7 + ScrollTrigger para las animaciones de scroll
        (copiados en js/vendor para no depender de otra web al abrir) -->
@@ -471,18 +502,21 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
 
   <!-- Lógica de la página -->
-  <script src="js/main.js?v=33"></script>
+  <script src="js/main.js?v=34"></script>
 
   <!-- Detalles de Bimbo (algo escondido) -->
-  <script src="js/bimbo.js?v=33"></script>
+  <script src="js/bimbo.js?v=34"></script>
 
   <!-- Pídele al DJ (reproductor, buscador y peticiones) -->
-  <script src="js/dj.js?v=33"></script>
+  <script src="js/dj.js?v=34"></script>
+
+  <!-- ¿Carne o pescado? (en La Fiesta) -->
+  <script src="js/menu.js?v=34"></script>
 
   <!-- El borde rasgado de la preboda (antes que la correa, que lo usa) -->
-  <script src="js/papel.js?v=33"></script>
+  <script src="js/papel.js?v=34"></script>
 
   <!-- La correa de Bimbo (se dibuja con el scroll) -->
-  <script src="js/correa.js?v=33"></script>
+  <script src="js/correa.js?v=34"></script>
 </body>
 </html>

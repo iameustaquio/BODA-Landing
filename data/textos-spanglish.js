@@ -44,6 +44,22 @@ window.TEXTOS_SPANGLISH = {
   'celebracion.texto': 'We have the upstairs terrace all to ourselves. First, snacks standing up. Hay sillas para los que se cansen, no os hagáis los fuertes. Then a sit-down lunch and, when nobody can eat any more… <strong>recena</strong>. Yes, Ade, that’s a second dinner. Welcome to Spain.',
   'celebracion.bimbo': 'What time does it end? Nobody knows. Yo no tengo prisa.',
 
+  // ¿CARNE O PESCADO? (js/menu.js)
+  'menu.titulo': 'Meat or fish?',
+  'menu.bimbo': 'I would order both. Pero a vosotros os toca elegir.',
+  'menu.carne': 'Meat',
+  'menu.pescado': 'Fish',
+  'menu.nombre': 'Name and surname',
+  'menu.enviar': 'Save my choice',
+  'menu.cambiar': 'Change my choice',
+  'menu.enviando': 'Saving…',
+  'menu.editar': 'Change',
+  'menu.exito': 'Got it! Si sobra algo, me lo traéis en un táper.',
+  'menu.error': 'I dropped my pen. Try again.',
+  'menu.falta.plato': 'Choose first: meat or fish?',
+  'menu.falta.nombre': 'Tell me who you are, or I’ll eat it myself.',
+  'menu.varios': 'Luis, Ade: one each, please.',
+
   // VESTIMENTA
   'vestimenta.bimbo': 'There’s no dress code. Yo voy en pelotas y nadie se queja.',
   'vestimenta.texto': 'Eso sí: es mayo en Badajoz y la terraza es al aire libre. There will be parasols, but <strong>wear something light</strong>. Las gafas de sol no están de más.',

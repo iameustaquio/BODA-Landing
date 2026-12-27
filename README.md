@@ -10,6 +10,7 @@ css/estilos.css     → colores, tipografías y diseño
 js/main.js          → saludo y preboda, ilustraciones, animaciones, calendario…
 js/idioma.js        → elige la versión (?i=CODIGO) y pone los textos en spanglish
 js/correa.js        → la correa de Bimbo que se dibuja con el scroll
+js/menu.js          → «¿Carne o pescado?», en La Fiesta (se guarda en la hoja, pestaña Menú)
 js/papel.js         → el borde de papel rasgado de la preboda y del cierre
 data/invitados.js   → las 3 versiones (código, saludo, preboda, idioma)
 data/textos-spanglish.js → textos de la versión spanglish (clave → texto)
